@@ -165,6 +165,24 @@ a{color:inherit}
 .ringkas{margin:16px 16px 0;padding:16px;border-radius:16px;background:var(--jeruk-muda);font-size:15px;line-height:1.55}
 .ringkas b{font-size:16.5px}
 .ringkas.muat{color:var(--navy-2);font-size:14px}
+.minggu{margin:16px 16px 0;background:var(--kertas);border-radius:18px;padding:12px 8px 10px}
+.minggu-judul{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 8px 8px;font-size:14px;font-weight:700}
+.minggu-judul span{font-size:12.5px;font-weight:500;color:var(--navy-2)}
+.minggu-hari{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.mh{padding:7px 0 8px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.mh small{font-size:12px;color:var(--navy-2);line-height:1.2}
+.mh b{font-size:17px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.mh i{font-style:normal;font-size:12px;font-weight:700;height:20px;line-height:20px;padding:0 5px;border-radius:99px;max-width:100%;overflow:hidden;white-space:nowrap;font-variant-numeric:tabular-nums;color:#B3B9C8}
+.mh i.ok{background:var(--hijau-muda);color:var(--hijau)}
+.mh i.late{background:var(--rak-muda);color:var(--rak)}
+.mh i.izin{background:var(--abu);color:var(--navy)}
+.mh i.bolong{color:var(--rak);box-shadow:inset 0 0 0 1.5px #EBA28E;min-width:22px}
+.mh.lewat b{color:var(--navy-2)}
+.mh.kini{background:var(--navy)}
+.mh.kini small{color:#C5CBE0}
+.mh.kini b{color:#fff}
+.mh.kini i:not(.ok):not(.late):not(.izin){color:#8E97B5}
+.minggu-ket{font-size:12px;color:var(--navy-2);padding:8px 8px 0;line-height:1.4}
 .menu{margin:20px 16px 0;background:var(--kertas);border-radius:18px}
 .menu button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:0 16px;font-size:15px;font-weight:600;text-align:left}
 .menu button+button{border-top:1px solid var(--garis)}
@@ -397,15 +415,30 @@ button.baris-t:hover{background:#FAFBFC}
   .a-top .logo-pt{height:30px}
   .tabs,.a-kanan .buka-sheet{display:none}
   .a-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .hari-head{padding:14px 16px 4px}
+  .nama-app{font-size:15px}
+  .a-kanan .btn{min-height:40px;padding:0 14px;font-size:13.5px}
+  .hari-head{padding:12px 16px 2px;gap:10px}
   .hari-head>div:first-child{flex-basis:100%}
-  .tgl-nav h3{font-size:22px}
-  .kalimat{font-size:15.5px}
+  .tgl-nav{gap:4px}
+  .tgl-nav h3{font-size:19px;margin:0 2px}
+  .tgl-nav .btn{width:40px;min-height:40px;font-size:17px}
+  .kalimat{font-size:14.5px;margin-top:6px}
   .dorong{width:100%}
   .dorong .pilih{flex:1 1 140px}
-  .dua-kolom{display:flex;flex-direction:column-reverse;padding:10px 16px 0;gap:4px}
+  .dorong.hari-ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px;gap:6px}
+  .hari-ctl .pilih,.hari-ctl .btn{min-height:40px;font-size:13px;border-radius:10px;width:100%}
+  .hari-ctl .pilih{padding-left:10px}
+  .hari-ctl select.pilih{padding-right:28px;background-position:right 10px center}
+  .hari-ctl .btn{padding:0;font-size:18px}
+  .dua-kolom{display:flex;flex-direction:column-reverse;padding:12px 16px 0;gap:2px}
   .dua-kolom>*{width:100%}
-  .slip{margin-bottom:18px}
+  .slip-judul{font-size:15px;margin-bottom:8px}
+  .slip{margin-bottom:14px;padding:11px 14px 13px;font-size:13px}
+  .slip b{font-size:14px}
+  .slip p{margin:1px 0 8px;font-size:13px}
+  .slip .btn.kecil{min-height:38px;padding:0 14px;font-size:13px;border-radius:9px}
+  .salin-bawah{padding:16px 16px 0}
+  .salin-bawah .btn{width:100%;min-height:50px;font-size:15px;border-radius:14px}
   .baris-t{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;min-height:0;padding:8px 0}
   .baris-t .org{grid-row:1;grid-column:1}
   .baris-t .t-ket{grid-row:1;grid-column:2}
@@ -476,7 +509,7 @@ const ls = { get(k){try{return localStorage.getItem(k)}catch(e){return null}}, s
 let toastT; const toast = m => { const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,2600); };
 const busy = (on, txt="Menyimpan…") => { $("#busy").hidden=!on; $("#busytxt").textContent=txt; };
 const cleanName = n => String(n||"").replace(/^contoh\s*[-–]\s*/i,"").trim();
-const initials = n => cleanName(n||"?").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
+const initials = n => cleanName(n||"?").replace(/[^\p{L}\p{N}\s]/gu,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
 const firstName = n => cleanName(n).split(/\s+/)[0] || "";
 const avCls = n => { let h=0; for(const ch of String(n||"")) h=(h*31+ch.charCodeAt(0))>>>0; return h%2?"av n":"av"; };
 const av = n => `<span class="${avCls(n)}" aria-hidden="true">${esc(initials(n))}</span>`;
@@ -707,6 +740,7 @@ function renderMe(){
         ${a.reported?`<span class="sudah">Sudah dilapor</span>`:`<button class="btn kecil merah" data-al="${i}">Lapor</button>`}</div>`).join("")}</div>` : "";
   sheet(`${meTop(e)}
     <div class="sapa"><h2>Selamat ${sapaan(t.h)}, ${esc(firstName(e.name))}.</h2><p>${info}</p></div>
+    <div class="minggu" id="minggu" role="group" aria-label="Absen kamu minggu ini">${mingguHtml(flow.hist, m)}</div>
     <div class="aksi">${main}</div>
     ${alBox}
     <div class="ringkas muat" id="ringkas" role="status">${flow.hist?ringkasHtml(flow.hist):"Mengambil ringkasan dari Google Sheet…"}</div>
@@ -725,6 +759,33 @@ function renderMe(){
   $("#goHist").onclick=()=>renderHistory();
   $("#goPin").onclick=()=>{ flow.mode="chg1"; flow.newPin=""; pinBuf=""; renderPin(); };
 }
+// Strip "Minggu ini" (Sen–Min) di Absen saya. Isinya absen asli dari Riwayat (myHistory): jam masuk hijau/merah,
+// izin/sakit/cuti abu, "–" merah = hari kerja tanpa absen (dari peringatan server). Bukan jadwal.
+function mingguHtml(h, m){
+  const t=jk(nowMs()), today=t.key, mon=mondayOf(today);
+  const ps = t.d>=28 ? `${t.y}-${pad2(t.mo)}-28` : new Date(Date.UTC(t.y,t.mo-2,28)).toISOString().slice(0,10); // awal periode gaji
+  const rows=(h&&h.rows)||[], al=(m&&m.alerts)||[];
+  const SINGKAT={"Izin":"Izin","Izin khusus":"Izin","Sakit":"Sakit","Cuti":"Cuti","Tugas luar":"Luar"};
+  const hari=[...Array(7).keys()].map(i=>{
+    const k=addDays(mon,i), [,mo,dd]=k.split("-").map(Number);
+    let cls="", txt="·";
+    if(h && k<=today && k>=ps){
+      const ab=rows.find(r=>r.date===k&&r.kind==="absen");
+      const lp=rows.find(r=>r.date===k&&r.kind!=="absen"&&r.jenis!=="Lupa absen");
+      const bol=al.find(a=>a.date===k&&a.type==="kosong");
+      if(ab){ cls=ab.late>0?"late":"ok"; txt=jm(ab.inStr); }
+      else if(lp){ cls="izin"; txt=SINGKAT[lp.jenis]||String(lp.jenis||"").split(" ")[0]; }
+      else if(bol){ cls="bolong"; txt="–"; }
+    }
+    if(k>today || (k===today && !cls)) txt="";
+    const label = `${HARI[dowOf(k)]} ${dd}: ${cls==="ok"?"masuk "+txt:cls==="late"?"masuk "+txt+", terlambat":cls==="izin"?txt:cls==="bolong"?"tidak ada absen":k>today?"belum lewat":"tidak ada catatan"}`;
+    return `<div class="mh${k===today?" kini":k<today?" lewat":""}" aria-label="${esc(label)}"><small>${HARI3[dowOf(k)]}</small><b>${dd}</b><i class="${cls}">${esc(txt)}</i></div>`;
+  }).join("");
+  const sun=addDays(mon,6), [,m1,d1]=mon.split("-").map(Number), [,m2,d2]=sun.split("-").map(Number);
+  const rentang = m1===m2 ? `${d1}–${d2} ${BULAN[m1-1].slice(0,3)}` : `${d1} ${BULAN[m1-1].slice(0,3)} – ${d2} ${BULAN[m2-1].slice(0,3)}`;
+  return `<div class="minggu-judul">Minggu ini<span>${rentang}</span></div><div class="minggu-hari">${hari}</div>
+    <div class="minggu-ket">${h?"Angka = jam masuk. Hijau tepat waktu, merah terlambat, – tidak absen.":"Mengambil absen minggu ini…"}</div>`;
+}
 function ringkasHtml(h){
   const q=h.quota;
   return `Periode gaji ini kamu hadir <b>${h.hadir} hari</b>${h.telat?` dan terlambat <b>${h.telat} kali</b>`:h.hadir?` dan <b>belum pernah terlambat</b>`:""}.`
@@ -736,7 +797,8 @@ async function loadRingkas(){
     const h=await call("myHistory",emp.id,flow.pin);
     if(flow.emp!==emp) return;
     flow.hist=h; const box=$("#ringkas"); if(box){ box.classList.remove("muat"); box.innerHTML=ringkasHtml(h); }
-  }catch(err){ const box=$("#ringkas"); if(box) box.textContent="Ringkasan bulan ini belum bisa dimuat. Buka Riwayat saya untuk mencoba lagi."; }
+    const mg=$("#minggu"); if(mg) mg.innerHTML=mingguHtml(h, flow.me);
+  }catch(err){ const box=$("#ringkas"); if(box) box.textContent="Ringkasan bulan ini belum bisa dimuat. Buka Riwayat saya untuk mencoba lagi."; const mk=document.querySelector("#minggu .minggu-ket"); if(mk) mk.textContent="Absen minggu ini belum bisa dimuat."; }
 }
 
 /* ---------- selfie ---------- */
@@ -997,11 +1059,11 @@ function renderAdmin(){
   v.innerHTML=`<div class="admin"><div class="strip"></div>
     <header class="a-top">${logoImg()}<div class="nama-app"><span class="only-wide">Admin absensi</span><span class="only-narrow">${esc(curName)}</span></div>
       <nav class="tabs" role="tablist" aria-label="Menu admin">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}${k==="lembur"?jmlLem:""}</button>`).join("")}</nav>
-      <div class="a-kanan">${S.sheetUrl?`<a class="btn buka-sheet" href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Buka Google Sheet ↗</a>`:""}<button class="btn" id="lock">Kunci</button></div></header>
+      <div class="a-kanan">${S.sheetUrl?`<a class="btn buka-sheet" href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Buka Google Sheet ↗</a>`:""}<button class="btn" id="lock">Keluar</button></div></header>
     <div id="tabBody" class="a-body"></div>
     <nav class="m-nav" style="grid-template-columns:repeat(${navItems.length},1fr)" aria-label="Menu admin">${navItems.map(([k,,s])=>`<button data-tab="${k}" ${(S.tab===k||(k==="lainnya"&&S.tab==="pin"))?`aria-current="page"`:""}>${s}${k==="lembur"?jmlLem:""}</button>`).join("")}</nav></div>`;
   v.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ const ch=S.tab!==b.dataset.tab; S.tab=b.dataset.tab; renderAdmin(); if(ch) window.scrollTo(0,0); });
-  $("#lock").onclick=()=>{S.adminPin=null; S.adminRole="admin"; S.adminSelf=""; S.sheetUrl=""; renderAdmin();};
+  $("#lock").onclick=()=>setMode("kiosk"); // keluar admin = langsung balik ke layar absen (PIN admin ikut dihapus)
   ({hari:tabHari,laporan:tabLaporan,rekap:tabRekap,lembur:tabLembur,pin:tabPin,lainnya:tabLainnya})[S.tab]($("#tabBody"));
   window.scrollTo(0,scrollY);
 }
@@ -1134,7 +1196,7 @@ function papanHtml(d, isToday, nowMin){
   const html=keys.map(k=>`<div class="grup">${esc(k)}</div>`+groups[k].sort((p,q)=>(toMin(p.start)??9999)-(toMin(q.start)??9999)||p.name.localeCompare(q.name)).map(x=>{ flat.push(x); return row(x,idx++); }).join("")).join("");
   S.dayFlat=flat;
   return `<div class="papan${showNow?" ada-now":""}" style="--now:${nowP}%">
-    <div class="baris-t ruler" aria-hidden="true"><span></span><div class="track jam">${ticks.map(h=>`<i style="left:${P(h)}%">${pad2(h/60)}</i>`).join("")}${showNow?`<em style="left:var(--now)">${pad2(Math.floor(nowMin/60))}.${pad2(nowMin%60)}</em>`:""}</div><span></span></div>
+    <div class="baris-t ruler" aria-hidden="true"><span></span><div class="track jam">${ticks.filter(h=>!showNow||Math.abs(P(h)-nowP)>6).map(h=>`<i style="left:${P(h)}%">${pad2(h/60)}</i>`).join("")}${showNow?`<em style="left:var(--now)">${pad2(Math.floor(nowMin/60))}.${pad2(nowMin%60)}</em>`:""}</div><span></span></div>
     ${html}</div>
     <div class="legend"><span><i style="background:var(--hijau)"></i>Sudah masuk</span><span><i style="background:var(--rak)"></i>Terlambat</span><span><i style="background:var(--abu)"></i>Jam shift</span><span><i style="background:repeating-linear-gradient(45deg,#F3D9C4 0 4px,#FBEDE2 4px 8px)"></i>Lewat jam shift, belum absen pulang</span>${showNow?`<span><i style="background:var(--jeruk);width:3px;border-radius:0"></i>Sekarang</span>`:""}</div>`;
 }
@@ -1197,7 +1259,7 @@ function tabHari(el){
   el.innerHTML=`<div class="hari-head"><div>
       <div class="tgl-nav"><button class="btn" id="dPrev" aria-label="Hari sebelumnya">‹</button><h3>${esc(hariTgl(S.day))}</h3><button class="btn" id="dNext" aria-label="Hari berikutnya" ${S.day>=today?"disabled":""}>›</button></div>
       <p class="kalimat">${S.dayData==="loading"?MEMUAT:d?kal:""}</p></div>
-      <div class="dorong"><label class="sr-only" for="dDay">Tanggal</label><input class="pilih" type="date" id="dDay" value="${S.day}" max="${today}">${storeSel("dStore",S.dayStore)}<button class="btn" id="dRef">Muat ulang</button><button class="btn utama" id="cpDay" ${d?"":"disabled"}>Salin laporan harian</button></div></div>
+      <div class="dorong hari-ctl"><label class="sr-only" for="dDay">Tanggal</label><input class="pilih" type="date" id="dDay" value="${S.day}" max="${today}">${storeSel("dStore",S.dayStore)}<button class="btn" id="dRef" aria-label="Muat ulang"><span class="only-wide">Muat ulang</span><span class="only-narrow" aria-hidden="true">↻</span></button><button class="btn utama only-wide" id="cpDay" ${d?"":"disabled"}>Salin laporan harian</button></div></div>
     ${d&&d.holiday?`<div class="notice-a"><b>Tanggal merah: ${esc(d.holiday)}.</b> Yang masuk hari ini tercatat "Masuk hari libur".</div>`:""}
     ${S.dayData==="loading"?`<div class="blok-a">${memuat()}</div>`:!d?`<div class="blok-a">${gagal("dRetry",S.dayErr)}</div>`:`
     <div class="dua-kolom">
@@ -1208,19 +1270,21 @@ function tabHari(el){
           :`<div class="slip aman">Tidak ada yang perlu ditindak${isToday?" sekarang":" di tanggal ini"}.</div>`}
         ${lupaBlok}
       </div>
-    </div>`}`;
+    </div>
+    <div class="salin-bawah only-narrow"><button class="btn utama" data-cpday>Salin laporan harian</button></div>`}`;
   $("#dPrev").onclick=()=>{ S.day=addDays(S.day,-1); loadDay(); };
   $("#dNext").onclick=()=>{ if(S.day<today){ S.day=addDays(S.day,1); loadDay(); } };
   $("#dDay").onchange=e=>{S.day=e.target.value||jk(nowMs()).key; loadDay();};
   $("#dStore").onchange=e=>{S.dayStore=e.target.value; loadDay();};
   $("#dRef").onclick=loadDay;
   const dr=$("#dRetry"); if(dr) dr.onclick=loadDay;
-  const cpd=$("#cpDay"); if(cpd&&d) cpd.onclick=()=>{
+  const cpDayFn=()=>{
     const L=["*Laporan Absensi PT Konstra Niaga Pratama*",longDate(S.day)+(S.dayStore!=="all"?" · "+storeName(S.dayStore):""),"","Hadir: "+d.rows.length+" dari "+d.total+" karyawan","Telat: "+late+" orang","Sudah pulang: "+out];
     if(d.rows.length){ L.push("","*Masuk:*"); d.rows.forEach(r=>L.push("- "+r.name+" "+r.inStr+(r.auto?" (lupa absen pulang)":r.outStr?"–"+r.outStr:"")+(r.late>0?" (telat "+mnt(r.late)+")":""))); }
     if(d.absent.length){ L.push("","*Belum absen:*"); d.absent.forEach(a=>L.push("- "+a.name)); }
     copyText(L.join("\n"),"Laporan harian disalin. Tinggal tempel di WhatsApp.");
   };
+  if(d){ const cpd=$("#cpDay"); if(cpd) cpd.onclick=cpDayFn; el.querySelectorAll("[data-cpday]").forEach(b=>b.onclick=cpDayFn); }
   el.querySelectorAll("[data-row]").forEach(b=>b.onclick=()=>{ const x=(S.dayFlat||[])[+b.dataset.row]; if(x) openRow(x); });
   bindDay(el);
 }
