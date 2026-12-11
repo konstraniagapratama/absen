@@ -35,7 +35,7 @@ a{color:inherit}
 
 /* garis 3 strip toko: oranye, navy, oranye */
 .strip{height:14px;flex:none;background:linear-gradient(var(--jeruk) 0 4px,var(--dinding) 4px 5.5px,var(--navy) 5.5px 8.5px,var(--dinding) 8.5px 10px,var(--jeruk) 10px 14px)}
-.logo-pt{height:40px;width:auto;display:block;mix-blend-mode:multiply}
+.logo-pt{height:46px;width:auto;display:block;mix-blend-mode:multiply;flex:none}
 
 /* avatar */
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;background:var(--jeruk-muda);color:var(--jeruk-tua)}
@@ -75,17 +75,24 @@ a{color:inherit}
 /* ===== 1. KIOSK ===== */
 .kiosk{min-height:100svh;display:flex;flex-direction:column}
 .k-wrap{width:100%;max-width:1100px;margin:0 auto;flex:1;display:flex;flex-direction:column}
-.kiosk-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px 0}
-.kiosk-top .logo-pt{height:46px}
+.kiosk-top{display:flex;align-items:center;gap:12px;padding:16px 20px 0}
+/* logo + nama perusahaan: tulisan di dalam logo terlalu kecil kalau dikecilin, jadi namanya ditulis ulang di samping */
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .logo-pt{height:68px}
+.brand-nama{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.brand-nama b{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--navy);white-space:nowrap}
+.brand-nama span{font-size:13px;color:var(--navy-2);margin-top:2px}
 .unit{min-height:44px;font-size:13.5px;font-weight:600;padding:0 14px;border-radius:99px;background:var(--kertas);box-shadow:inset 0 0 0 1px var(--garis);white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
 .jam{padding:22px 20px 4px}
 .jam .angka{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .jam .tgl{font-size:15px;color:var(--navy-2);margin-top:6px}
 .jam-info{font-size:13px;color:var(--navy-2);margin-top:12px;line-height:1.5}
 .jam-info b{color:var(--navy)}
-.k-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:22px 20px 10px;flex-wrap:wrap}
+.k-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:22px 20px 10px;flex-wrap:wrap}
+.k-head .tanya{flex:1 1 auto}
 .tanya{font-size:20px;font-weight:700;margin:0}
 .cari{position:relative;flex:1 1 160px;max-width:260px}
+@media (max-width:899px){.cari{flex-basis:100%;max-width:none}}
 .cari input{width:100%;min-height:44px;border:0;box-shadow:inset 0 0 0 1px var(--garis);background:var(--kertas);border-radius:12px;padding:0 12px 0 38px;font-size:14px}
 .cari svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--navy-2)}
 .daftar{background:var(--kertas);margin:0 12px;border-radius:20px;padding:4px 0}
@@ -395,7 +402,7 @@ button.baris-t:hover{background:#FAFBFC}
 
 /* admin gate */
 .gate{max-width:420px;margin:0 auto;padding:28px 24px 32px;display:flex;flex-direction:column;align-items:center}
-.gate .logo-pt{height:46px;margin-bottom:8px}
+.gate .logo-pt{height:76px;margin-bottom:6px}
 .gate h2{font-size:24px;font-weight:800;margin:12px 0 4px;text-align:center}
 .gate p{margin:0;color:var(--navy-2);font-size:14.5px;text-align:center}
 
@@ -412,7 +419,7 @@ button.baris-t:hover{background:#FAFBFC}
 /* ===== admin di HP ===== */
 @media (max-width:760px){
   .a-top{padding:10px 16px}
-  .a-top .logo-pt{height:30px}
+  .a-top .logo-pt{height:40px}
   .tabs,.a-kanan .buka-sheet{display:none}
   .a-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   .nama-app{font-size:15px}
@@ -614,11 +621,11 @@ function renderKiosk(){
   }
   v.innerHTML=`<div class="kiosk"><div class="strip"></div><div class="k-wrap">
     <aside class="k-side">
-      <div class="kiosk-top">${logoImg()}<button class="unit" id="pickStore" aria-label="Pilih unit">${esc(S.store&&S.data?storeName(S.store):"Semua unit")} ▾</button></div>
+      <div class="kiosk-top"><div class="brand">${logoImg()}<div class="brand-nama"><b>Konstra Niaga Pratama</b><span>Absensi karyawan</span></div></div></div>
       ${side}
     </aside>
     <section class="k-main">
-      <div class="k-head"><h1 class="tanya">Siapa yang absen?</h1>
+      <div class="k-head"><h1 class="tanya">Siapa yang absen?</h1><button class="unit" id="pickStore" aria-label="Pilih unit">${esc(S.store&&S.data?storeName(S.store):"Semua unit")} ▾</button>
         <label class="cari"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Cari nama" value="${esc(S.search)}" aria-label="Cari nama karyawan"></label></div>
       ${body}
@@ -728,7 +735,7 @@ function renderMe(){
   }
   const overnight = toMin(sh.end)!==null && toMin(sh.start)!==null && toMin(sh.end)<=toMin(sh.start);
   const main = m.action==="in"&&m.leave&&m.leave!=="Cuti" ? `<button class="tombol-mati" disabled>Hari ini kamu ${esc(m.leave.toLowerCase())}</button>`
-    : m.action==="in"&&m.closed ? `<button class="tombol-mati" disabled>Absen masuk ditutup jam ${esc(jm(m.closed))}</button><small>Lewat jam ${esc(jm(m.closed))} wajib lapor. Pakai menu <b>Izin, sakit, cuti, lupa absen</b>, pilih Izin.</small>`
+    : m.action==="in"&&m.closed ? `<button class="tombol-mati" disabled>Absen masuk ditutup jam ${esc(jm(m.closed))}</button>`
     : m.action==="done" ? (m.outStr ? `<button class="tombol-mati" disabled>Sudah absen pulang hari ini</button>`
       : `<button class="tombol-mati" disabled>Absen hari ini sudah ditutup</button><small>Lupa absen pulang? Lapor lewat menu <b>Izin, sakit, cuti, lupa absen</b>.</small>`)
     : `<button class="tombol-absen" id="goClock">${m.action==="in"?"Absen masuk":"Absen pulang"}</button><small>${m.action==="in"?"Ambil selfie dulu, lokasi dicek otomatis.":overnight?"Ambil selfie dan tulis laporan kerja hari ini.":"Absen pulang bisa sampai jam 00.00."}</small>`;
