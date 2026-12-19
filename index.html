@@ -686,6 +686,11 @@ html,body,button,a,input,label,textarea,select,.pad,.orang{touch-action:manipula
 .hasil-sapa.sakit i{width:64px;height:64px;font-size:36px;box-shadow:0 10px 24px -16px rgba(21,26,40,.5)}
 .hasil-sapa.sakit h2{font-size:24px}
 .orang:active,.tombol-absen:not(:disabled):active,.tombol-navy:active,.v3-menu button:active,.v3-pill:active,.kembali:active,.keluar:active,.ghost:active,.pad button:active,.menu button:active,.kamera:active,.unit:active{transform:scale(.96)}
+/* ===== v47: gerakan di halaman admin ===== */
+.a-isi{flex:1;display:flex;flex-direction:column;min-width:0}
+.hantu{position:fixed;inset:0;overflow:hidden;background:var(--dinding);pointer-events:none}
+.m-nav button,.tabs button,.baris-t,.slip .btn,.a-kanan .btn{transition:transform .12s ease}
+.m-nav button:active,.tabs button:active,.baris-t:active,.slip .btn:active,.a-kanan .btn:active{transform:scale(.95)}
 </style>
 </head>
 <body>
@@ -865,7 +870,7 @@ function chooseStore(){
 /* ---------- layar penuh ---------- */
 // v42: layar baru geser masuk dari kanan (maju) / dari kiri (mundur), isinya masuk satu per satu.
 const GERAK = !!(Element.prototype.animate) && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-const SCR_DEPTH={chooseStore:1,renderPin:1,renderMe:2,renderPinChg:3,renderPhoto:3,renderTugas:3,renderLeave:3,renderLembur:3,renderHistory:3,renderReceipt:4};
+const SCR_DEPTH={admRow:1,admFix:2,admFoto:2,chooseStore:1,renderPin:1,renderMe:2,renderPinChg:3,renderPhoto:3,renderTugas:3,renderLeave:3,renderLembur:3,renderHistory:3,renderReceipt:4};
 let scrNext=null, scrNow=null;
 const G_DUR=560, G_EASE="cubic-bezier(.65,0,.25,1)", G_PEGAS="cubic-bezier(.18,1.12,.32,1)";
 // v45: layar yang ditinggal mundur ke belakang (mengecil, sudut membulat, lebih gelap), layar baru datang dengan sedikit pantulan
@@ -874,11 +879,14 @@ const G_DEPAN={transform:"none",filter:"brightness(1)",borderRadius:"0px"};
 const G_BAYANG_ON="-24px 0 48px rgba(21,26,40,.32)", G_BAYANG_OFF="0 0 0 rgba(21,26,40,0)";
 // v45: "kartu melar" — yang diketuk (nama, menu, tombol besar) membesar jadi layar penuh; saat selesai mengecil balik ke kartu nama
 let tapRect=null, tapT=0, balikKe=null;
-document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("[data-emp],.v3-tile,.v3-menu button,.menu button,.tombol-absen,.tombol-navy,.unit");
+document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("[data-emp],[data-row],.v3-tile,.v3-menu button,.menu button,.tombol-absen,.tombol-navy,.unit");
   if(!b){ tapRect=null; return; } const r=b.getBoundingClientRect(); if(r.width>100&&r.height>36){ tapRect=r; tapT=Date.now(); } else tapRect=null; },true);
 const kotak=(r,rad)=>`inset(${Math.max(0,r.top)}px ${Math.max(0,innerWidth-r.right)}px ${Math.max(0,innerHeight-r.bottom)}px ${Math.max(0,r.left)}px round ${rad}px)`;
 const PENUH="inset(0px 0px 0px 0px round 0px)";
-function pusatLayar(el){ if(el.id==="kioskView") el.style.transformOrigin=`50% ${(window.scrollY||0)+innerHeight/2}px`; }
+function pusatLayar(el){ const top=el.getBoundingClientRect().top+(window.scrollY||0); el.style.transformOrigin=`50% ${(window.scrollY||0)+innerHeight/2-top}px`; }
+const adminIsi=()=>document.querySelector("#adminView:not([hidden]) .a-isi");
+function navAdmin(turun){ const n=document.querySelector("#adminView:not([hidden]) .m-nav"); if(!n || getComputedStyle(n).display==="none") return; n.getAnimations().forEach(a=>a.cancel());
+  if(turun) n.animate([{transform:"none"},{transform:"translateY(160%)"}],{duration:380,easing:G_EASE,fill:"forwards"}); else n.animate([{transform:"translateY(160%)"},{transform:"none"}],{duration:560,delay:120,easing:G_PEGAS,fill:"backwards"}); }
 const lebarLayar=()=>!!(window.matchMedia && matchMedia("(min-width:600px)").matches);
 function geserMasuk(sc, arah){
   const desk=lebarLayar(), t=desk? sc.querySelector(".sheet") : sc; if(!t) return;
@@ -907,10 +915,15 @@ function geserKeluar(sc, ke, atas){
   a.onfinish=()=>sc.remove();
 }
 function closeModal(ke){
+  if(ke && typeof ke==="object" && !("right" in ke)) ke=undefined; // dipanggil dari onclick: abaikan event
   const m=$("#modal"), old=$("#scrim"), anim=GERAK && old && scrNow;
   scrNow=null; scrNext=null;
-  if(!anim){ m.innerHTML=""; return; }
+  const ai=S.mode==="admin" ? adminIsi() : null;
+  if(ai && !ke && admBalik){ const el=document.querySelector(admBalik), r=el&&el.getBoundingClientRect(); if(r && r.bottom>0 && r.top<innerHeight) ke=r; }
+  admBalik=null;
+  if(!anim){ m.innerHTML=""; if(ai) navAdmin(false); return; }
   const st=old.scrollTop; m.innerHTML=""; geserKeluar(old,ke||1,true); old.scrollTop=st;
+  if(ai && !lebarLayar()){ pusatLayar(ai); ai.animate([G_BELAKANG,G_DEPAN],{duration:G_DUR,easing:G_EASE}); navAdmin(false); }
 }
 // Satu layar penuh (di HP) / kartu di tengah (laptop). onBack dipanggil kalau latar diketuk.
 function sheetRaw(html, onBack, wide){
@@ -928,7 +941,8 @@ function sheetRaw(html, onBack, wide){
   if(arah){
     if(old){ geserKeluar(old, keKotak || -arah, arah<0); old.scrollTop=st; }
     else if(lebarLayar()) sc.animate([{opacity:0},{opacity:1}],{duration:250});
-    else { const kv=$("#kioskView"); if(kv && !kv.hidden){ pusatLayar(kv); kv.animate([G_DEPAN,G_BELAKANG],{duration:G_DUR,easing:G_EASE}); } }
+    else { const kv=$("#kioskView"); if(kv && !kv.hidden){ pusatLayar(kv); kv.animate([G_DEPAN,G_BELAKANG],{duration:G_DUR,easing:G_EASE}); }
+      const ai=adminIsi(); if(ai){ pusatLayar(ai); ai.animate([G_DEPAN,G_BELAKANG],{duration:G_DUR,easing:G_EASE}); navAdmin(true); } }
     geserMasuk(sc,arah);
   }
 }
@@ -1372,7 +1386,7 @@ function renderAdmin(){
       const p=gate; gate=""; busy(true,"Cek PIN…");
       try{ const r=await call("adminCheck",p); busy(false);
         if(!r.ok){ $("#gaterow").innerHTML=dots(0,6); $("#gateerr").textContent=r.msg||"PIN admin salah."; return; }
-        S.adminPin=p; S.adminRole=r.role||"admin"; S.adminSelf=r.selfId||""; S.sheetUrl=r.sheetUrl||""; if(S.adminRole!=="rekap"&&S.tab==="rekap") S.tab="hari"; renderAdmin(); loadDay();
+        S.adminPin=p; S.adminRole=r.role||"admin"; S.adminSelf=r.selfId||""; S.sheetUrl=r.sheetUrl||""; if(S.adminRole!=="rekap"&&S.tab==="rekap") S.tab="hari"; renderAdmin(); admGerak={masuk:true}; loadDay();
       }catch(e){ busy(false); $("#gaterow").innerHTML=dots(0,6); $("#gateerr").textContent=errMsg(e); }
     });
     return;
@@ -1387,16 +1401,34 @@ function renderAdmin(){
   const curName = S.tab==="lainnya" ? "Lainnya" : ((tabs.find(x=>x[0]===S.tab)||[])[1] || "Admin absensi");
   const navItems = tabs.filter(x=>x[2]).concat([["lainnya","Lainnya","Lainnya"]]);
   const scrollY=window.scrollY;
-  v.innerHTML=`<div class="admin"><div class="strip"></div>
+  v.innerHTML=`<div class="admin"><div class="a-isi"><div class="strip"></div>
     <header class="a-top"><span class="v3-logo">${logoImg()}</span><div class="nama-app"><span class="only-wide">Admin absensi</span><span class="only-narrow">${esc(curName)}</span><small class="a-pt">PT Konstra Niaga Pratama</small></div>
       <nav class="tabs" role="tablist" aria-label="Menu admin">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}${k==="lembur"?jmlLem:""}</button>`).join("")}</nav>
       <div class="a-kanan">${S.sheetUrl?`<a class="btn buka-sheet" href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Buka Google Sheet ↗</a>`:""}<button class="btn" id="lock">Keluar</button></div></header>
-    ${S.tab==="hari"&&bukaHtml("Pastikan semua siap sebelum hari H.")?`<div class="a-buka">${bukaHtml("Pastikan semua siap sebelum hari H.")}</div>`:""}<div id="tabBody" class="a-body"></div>
+    ${S.tab==="hari"&&bukaHtml("Pastikan semua siap sebelum hari H.")?`<div class="a-buka">${bukaHtml("Pastikan semua siap sebelum hari H.")}</div>`:""}<div id="tabBody" class="a-body"></div></div>
     <nav class="m-nav" style="grid-template-columns:repeat(${navItems.length},1fr)" aria-label="Menu admin">${navItems.map(([k,,s])=>`<button data-tab="${k}" ${(S.tab===k||(k==="lainnya"&&S.tab==="pin"))?`aria-current="page"`:""}>${s}${k==="lembur"?jmlLem:""}</button>`).join("")}</nav></div>`;
-  v.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ const ch=S.tab!==b.dataset.tab; S.tab=b.dataset.tab; renderAdmin(); if(ch) window.scrollTo(0,0); });
+  v.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ const ch=S.tab!==b.dataset.tab; if(ch){ const u=["hari","laporan","rekap","lembur","lainnya","pin"]; admGerak={tab:u.indexOf(b.dataset.tab)>u.indexOf(S.tab)?1:-1}; } S.tab=b.dataset.tab; renderAdmin(); if(ch) window.scrollTo(0,0); });
   $("#lock").onclick=()=>setMode("kiosk"); // keluar admin = langsung balik ke layar absen (PIN admin ikut dihapus)
   ({hari:tabHari,laporan:tabLaporan,rekap:tabRekap,lembur:tabLembur,pin:tabPin,lainnya:tabLainnya})[S.tab]($("#tabBody"));
   window.scrollTo(0,scrollY);
+  if(GERAK && v.querySelector("#tabBody")) gerakAdmin(v);
+}
+// v47: isi tab admin "kebangun" bertahap (masuk admin, ganti tab, data selesai dimuat)
+let admGerak=null, admTadiMuat=false, admBalik=null;
+function itemBangun(root){ let it=[...root.children]; for(let k=0;k<3;k++) it=it.flatMap(x=>(!x.className||/kolom|grid|dua|tiga/.test(x.className))&&x.children.length>1?[...x.children]:[x]); return it; }
+function gerakAdmin(v){
+  const tb=v.querySelector("#tabBody"), g=admGerak; admGerak=null;
+  const muat=!!tb.querySelector(".memuat");
+  if(g&&g.masuk){ const top=v.querySelector(".a-top"), nav=v.querySelector(".m-nav");
+    if(top) top.animate([{opacity:0,transform:"translateY(-18px)"},{opacity:1,transform:"none"}],{duration:520,easing:G_PEGAS});
+    if(nav && getComputedStyle(nav).display!=="none") nav.animate([{transform:"translateY(160%)"},{transform:"none"}],{duration:640,delay:240,easing:G_PEGAS,fill:"backwards"}); }
+  const geser=g&&g.tab?g.tab*40:0;
+  if(muat){ if(geser) tb.animate([{opacity:0,transform:`translateX(${geser}px)`},{opacity:1,transform:"none"}],{duration:420,easing:G_PEGAS}); }
+  else if(admTadiMuat || geser || (g&&g.masuk)){
+    let it=itemBangun(tb); if(admTadiMuat && !geser && it.length>1) it=it.slice(1);
+    it.slice(0,14).forEach((el,i)=>el.animate([{opacity:0,transform:geser?`translateX(${geser}px)`:"translateY(24px) scale(.98)"},{opacity:1,transform:"none"}],{duration:geser?420:540,delay:(g&&g.masuk?220:geser?0:40)+i*(geser?35:60),easing:G_PEGAS,fill:"backwards"}));
+  }
+  admTadiMuat=muat;
 }
 function tabLainnya(el){
   el.innerHTML=`<div class="lainnya">
@@ -1538,6 +1570,7 @@ function openRow(x){
       <div class="l-row"><span>Jam pulang</span><b>${r.auto?`<span class="merah">Lupa absen (otomatis ${esc(jm(r.outStr))})</span>`:esc(jm(r.outStr||"–"))}</b></div>
       <div class="l-row"><span>Status</span><span class="pill ${r.auto?"bad":r.late>0?"late":"ok"}">${esc(baku(r.status||"Tepat waktu"))}</span></div>`
     : `<div class="l-row"><span>Status</span><b>${a.leave?esc(a.leave):"Belum ada absen"}</b></div>`;
+  scrNext="admRow";
   sheetRaw(`<div class="foto-top"><div class="org" style="flex:1">${av(x.name)}<div><b>${esc(x.name)}</b><small>${esc(x.store)}, ${esc(x.shiftName)} ${esc(jm(x.start))}–${esc(jm(x.end))}</small></div></div><button class="kembali" id="rwX">Tutup</button></div>
     <p class="tips">${esc(longDate(S.day))}</p>
     <div class="list" style="margin-top:12px">${rinci}</div>
@@ -1554,7 +1587,7 @@ function bindDay(root){
   root.querySelectorAll("[data-ph]").forEach(b=>b.onclick=async()=>{
     busy(true,"Memuat foto…");
     try{ const src=await call("adminPhoto",S.adminPin,b.dataset.ph); busy(false);
-      sheetRaw(`<div class="foto-top"><b style="min-width:0">${esc(b.dataset.lb)}</b><button class="kembali" id="pc">Tutup</button></div><img class="bigphoto" src="${src}" alt="Foto absen ${esc(b.dataset.lb)}">`, closeModal);
+      scrNext="admFoto"; sheetRaw(`<div class="foto-top"><b style="min-width:0">${esc(b.dataset.lb)}</b><button class="kembali" id="pc">Tutup</button></div><img class="bigphoto" src="${src}" alt="Foto absen ${esc(b.dataset.lb)}">`, closeModal);
       $("#pc").onclick=closeModal;
     }catch(e){ busy(false); toast(errMsg(e)); }
   });
@@ -1616,10 +1649,11 @@ function tabHari(el){
     copyText(L.join("\n"),"Laporan harian disalin. Tinggal tempel di WhatsApp.");
   };
   if(d){ const cpd=$("#cpDay"); if(cpd) cpd.onclick=cpDayFn; el.querySelectorAll("[data-cpday]").forEach(b=>b.onclick=cpDayFn); }
-  el.querySelectorAll("[data-row]").forEach(b=>b.onclick=()=>{ const x=(S.dayFlat||[])[+b.dataset.row]; if(x) openRow(x); });
+  el.querySelectorAll("[data-row]").forEach(b=>b.onclick=()=>{ const x=(S.dayFlat||[])[+b.dataset.row]; if(x){ admBalik=`[data-row="${b.dataset.row}"]`; openRow(x); } });
   bindDay(el);
 }
 function openFix(ds){
+  scrNext="admFix";
   sheetRaw(`<div class="foto-top"><div class="org" style="flex:1">${av(ds.nm)}<div><b>${esc(ds.nm)}</b><small>${esc(longDate(S.day))}</small></div></div><button class="kembali" id="fxX">Batal</button></div>
     <h3 class="judul-kecil">${ds.in?"Koreksi absen":"Isi absen"}</h3>
     ${ds.ket?`<div class="notice" style="margin-top:0">Laporan karyawan: ${esc(ds.ket)}</div>`:""}
@@ -1786,7 +1820,36 @@ function tabLaporan(el){
 }
 
 /* ---------- pindah layar ---------- */
+// v47: masuk admin = layar admin melar dari tombol Admin; keluar = mengecil balik ke tombol itu
+function hantuLayar(src){
+  const w=document.createElement("div"); w.className="hantu"; w.setAttribute("aria-hidden","true"); w.inert=true;
+  const c=src.cloneNode(true); c.removeAttribute("id"); c.hidden=false; c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id")); c.querySelectorAll(".m-nav").forEach(x=>x.remove());
+  c.style.marginTop=(-(window.scrollY||0))+"px"; w.appendChild(c); document.body.appendChild(w); return w;
+}
+const kotakDi=(b,r,rad)=>`inset(${Math.max(0,r.top-b.top)}px ${Math.max(0,b.right-r.right)}px ${Math.max(0,b.bottom-r.bottom)}px ${Math.max(0,r.left-b.left)}px round ${rad}px)`;
 function setMode(m){
+  const dari=S.mode; let hantu=null, asal=null;
+  if(GERAK && dari && dari!==m){ const src=$(dari==="admin"?"#adminView":"#kioskView");
+    if(src && !src.hidden){ if(m==="admin"){ const p=$("#toAdmin"); asal=p&&p.getBoundingClientRect(); } hantu=hantuLayar(src); } }
+  setModeRaw(m);
+  if(!hantu) return;
+  if(m==="admin"){
+    const v=$("#adminView"); hantu.style.zIndex="1"; Object.assign(v.style,{position:"relative",zIndex:"2",background:"var(--dinding)"});
+    const r=asal&&asal.width&&asal.bottom>0&&asal.top<innerHeight?asal:{top:innerHeight/2-40,bottom:innerHeight/2+40,left:innerWidth/2-80,right:innerWidth/2+80};
+    const a=v.animate([{clipPath:kotakDi(v.getBoundingClientRect(),r,22)},{clipPath:PENUH}],{duration:700,easing:"cubic-bezier(.6,0,.2,1)"});
+    hantu.animate([G_DEPAN,G_BELAKANG],{duration:G_DUR,easing:G_EASE,fill:"forwards"});
+    a.onfinish=a.oncancel=()=>{ hantu.remove(); v.style.position=v.style.zIndex=v.style.background=""; };
+    [...v.querySelectorAll(".gate > *")].forEach((el,i)=>el.animate([{opacity:0,transform:"translateY(26px) scale(.97)"},{opacity:1,transform:"none"}],{duration:540,delay:280+i*60,easing:G_PEGAS,fill:"backwards"}));
+  } else {
+    hantu.style.zIndex="30";
+    const kv=$("#kioskView"); if(kv && !kv.hidden){ pusatLayar(kv); kv.animate([G_BELAKANG,G_DEPAN],{duration:G_DUR,easing:G_EASE}); }
+    const p=$("#toAdmin"), r=p&&p.getBoundingClientRect(), ke=r&&r.width&&r.bottom>0&&r.top<innerHeight?r:null;
+    const a = ke ? hantu.animate([{clipPath:PENUH,opacity:1},{clipPath:kotak(ke,22),opacity:1,offset:.82},{clipPath:kotak(ke,22),opacity:0}],{duration:600,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"})
+                 : hantu.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(6%) scale(.96)"}],{duration:420,easing:G_EASE,fill:"forwards"});
+    a.onfinish=()=>hantu.remove();
+  }
+}
+function setModeRaw(m){
   S.mode=m;
   if(m==="kiosk"){ S.adminPin=null; S.adminRole="admin"; S.adminSelf=""; S.sheetUrl=""; }
   closeModal(); renderKiosk(); renderAdmin(); window.scrollTo(0,0);
