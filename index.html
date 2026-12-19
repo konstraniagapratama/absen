@@ -1186,7 +1186,7 @@ function renderReceipt(r){
   else st = r.late>0? `<b class="telat">Terlambat ${mnt(r.late)}</b>` : `<b class="ok">Tepat waktu</b>`;
   let emo, a, b, pesan="";
   if(r.already){ emo="👍"; a=`Aman, ${nama}.`; b="Absen kamu hari ini sudah tercatat."; }
-  else if(isOut){ emo="🥳"; a=`Makasih, ${nama}!`; b="Kerja kerasnya keren."; }
+  else if(isOut){ emo="🥳"; a=`Terima kasih, ${nama},`; b="atas kerja kerasnya hari ini."; }
   else if(r.late>0){ emo="⏰"; a=`Semangat, ${nama}!`; b=`Besok datang lebih pagi, ya.`; pesan="Yang penting sekarang semangat kerja! 💪"; }
   else {
     const awal=(toMin(sh.start)!==null&&toMin(r.inStr)!==null)?toMin(sh.start)-toMin(r.inStr):0;
