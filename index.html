@@ -645,6 +645,11 @@ button.baris-t:hover{background:#FAFBFC}
 .nama-app{line-height:1.25}
 .a-buka{width:100%;max-width:1240px;margin:0 auto;padding:12px 24px 0}
 @media (max-width:760px){.a-buka{padding:8px 16px 0}}
+/* ===== v45: penghargaan absen sempurna (di kartu navy kehadiran) ===== */
+.kn-award{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.kn-award i{font-style:normal;font-size:28px;line-height:1;flex:none}
+.kn-award b{display:block;font-size:16px;color:#fff}
+.kn-award span{display:block;font-size:13px;line-height:1.45;opacity:.85}
 /* ===== v44: ketuk 2x cepat (misal pas isi PIN) tidak bikin layar zoom; zoom 2 jari tetap bisa ===== */
 html,body,button,a,input,label,textarea,select,.pad,.orang{touch-action:manipulation}
 /* ===== v42: gerakan geser antar layar + tombol mengecil saat ditekan (tampilan tidak berubah) ===== */
@@ -835,17 +840,32 @@ function chooseStore(){
 const GERAK = !!(Element.prototype.animate) && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const SCR_DEPTH={chooseStore:1,renderPin:1,renderMe:2,renderPinChg:3,renderPhoto:3,renderTugas:3,renderLeave:3,renderLembur:3,renderHistory:3,renderReceipt:4};
 let scrNext=null, scrNow=null;
-const G_DUR=420, G_EASE="cubic-bezier(.65,0,.25,1)";
+const G_DUR=560, G_EASE="cubic-bezier(.65,0,.25,1)", G_PEGAS="cubic-bezier(.18,1.12,.32,1)";
+// v45: layar yang ditinggal mundur ke belakang (mengecil, sudut membulat, lebih gelap), layar baru datang dengan sedikit pantulan
+const G_BELAKANG={transform:"translateX(-22%) scale(.9)",filter:"brightness(.62)",borderRadius:"28px"};
+const G_DEPAN={transform:"none",filter:"brightness(1)",borderRadius:"0px"};
+const G_BAYANG_ON="-24px 0 48px rgba(21,26,40,.32)", G_BAYANG_OFF="0 0 0 rgba(21,26,40,0)";
+// v45: "kartu melar" — yang diketuk (nama, menu, tombol besar) membesar jadi layar penuh; saat selesai mengecil balik ke kartu nama
+let tapRect=null, tapT=0;
+document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("[data-emp],.v3-menu button,.menu button,.tombol-absen,.tombol-navy,.unit");
+  if(!b){ tapRect=null; return; } const r=b.getBoundingClientRect(); if(r.width>100&&r.height>36){ tapRect=r; tapT=Date.now(); } else tapRect=null; },true);
+const kotak=(r,rad)=>`inset(${Math.max(0,r.top)}px ${Math.max(0,innerWidth-r.right)}px ${Math.max(0,innerHeight-r.bottom)}px ${Math.max(0,r.left)}px round ${rad}px)`;
+const PENUH="inset(0px 0px 0px 0px round 0px)";
+function pusatLayar(el){ if(el.id==="kioskView") el.style.transformOrigin=`50% ${(window.scrollY||0)+innerHeight/2}px`; }
 const lebarLayar=()=>!!(window.matchMedia && matchMedia("(min-width:600px)").matches);
 function geserMasuk(sc, arah){
   const desk=lebarLayar(), t=desk? sc.querySelector(".sheet") : sc; if(!t) return;
   // di HP layar tidak dibuat transparan, supaya layar depan di belakangnya tidak ikut kelihatan
-  t.animate(arah>0?[{transform:"translateX(100%)"},{transform:"none"}]:[{transform:"translateX(-30%)",opacity:desk?.6:1},{transform:"none",opacity:1}],{duration:G_DUR,easing:G_EASE});
+  const asal = arah>0 && tapRect && Date.now()-tapT<1500 && tapRect.bottom>0 && tapRect.top<innerHeight ? tapRect : null; tapRect=null;
+  if(asal){ sc.animate([{clipPath:kotak(asal,22)},{clipPath:PENUH}],{duration:700,easing:"cubic-bezier(.6,0,.2,1)"});
+    if(desk && t) t.animate([{transform:"scale(.94)"},{transform:"none"}],{duration:700,easing:"cubic-bezier(.6,0,.2,1)"}); }
+  else if(arah>0) t.animate([{transform:"translateX(100%)",boxShadow:G_BAYANG_ON},{transform:"none",boxShadow:G_BAYANG_OFF}],{duration:G_DUR,easing:G_PEGAS});
+  else t.animate([Object.assign({},G_BELAKANG,desk?{opacity:.6}:{}),Object.assign({},G_DEPAN,desk?{opacity:1}:{})],{duration:G_DUR,easing:G_EASE});
   const inn=sc.querySelector(".sheet-in"); if(!inn) return;
   let items=[...inn.children]; const h=inn.querySelector(":scope > .hasil");
   if(h) items=[...h.children, ...items.filter(x=>x!==h)];
   while(items.length===1 && items[0].children.length>1) items=[...items[0].children];
-  items.slice(0,9).forEach((el,i)=>el.animate([{opacity:0,transform:`translateX(${arah>0?28:-28}px)`},{opacity:1,transform:"none"}],{duration:380,delay:120+i*55,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
+  items.slice(0,9).forEach((el,i)=>el.animate([{opacity:0,transform:asal?"translateY(26px) scale(.97)":`translate(${arah>0?56:-56}px,18px) scale(.96)`},{opacity:1,transform:"none"}],{duration:540,delay:(asal?300:160)+i*70,easing:G_PEGAS,fill:"backwards"}));
 }
 // Layar lama dipindah ke luar #modal (langsung di body), tanpa id, tidak bisa diketuk, lalu dihapus setelah geser.
 function geserKeluar(sc, ke, atas){
@@ -855,14 +875,15 @@ function geserKeluar(sc, ke, atas){
   const desk=lebarLayar(); if(desk) sc.style.background="transparent";
   const t=desk? sc.querySelector(".sheet") : sc;
   if(!t){ sc.remove(); return; }
-  const a=t.animate(ke>0?[{transform:"none"},{transform:"translateX(100%)"}]:[{transform:"none",opacity:1},{transform:"translateX(-30%)",opacity:desk?.5:1}],{duration:G_DUR,easing:G_EASE,fill:"forwards"});
+  if(typeof ke==="object"){ if(desk) sc.style.background=""; const b=sc.animate([{clipPath:PENUH,opacity:1},{clipPath:kotak(ke,22),opacity:1,offset:.82},{clipPath:kotak(ke,22),opacity:0}],{duration:560,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}); b.onfinish=()=>sc.remove(); return; }
+  const a=t.animate(ke>0?[{transform:"none",boxShadow:G_BAYANG_OFF},{transform:"translateX(100%)",boxShadow:G_BAYANG_ON}]:[Object.assign({},G_DEPAN,desk?{opacity:1}:{}),Object.assign({},G_BELAKANG,desk?{opacity:.5}:{})],{duration:G_DUR,easing:G_EASE,fill:"forwards"});
   a.onfinish=()=>sc.remove();
 }
-function closeModal(){
+function closeModal(ke){
   const m=$("#modal"), old=$("#scrim"), anim=GERAK && old && scrNow;
   scrNow=null; scrNext=null;
   if(!anim){ m.innerHTML=""; return; }
-  const st=old.scrollTop; m.innerHTML=""; geserKeluar(old,1,true); old.scrollTop=st;
+  const st=old.scrollTop; m.innerHTML=""; geserKeluar(old,ke||1,true); old.scrollTop=st;
 }
 // Satu layar penuh (di HP) / kartu di tengah (laptop). onBack dipanggil kalau latar diketuk.
 function sheetRaw(html, onBack, wide){
@@ -877,7 +898,7 @@ function sheetRaw(html, onBack, wide){
   if(arah){
     if(old){ geserKeluar(old,-arah,arah<0); old.scrollTop=st; }
     else if(lebarLayar()) sc.animate([{opacity:0},{opacity:1}],{duration:250});
-    else { const kv=$("#kioskView"); if(kv && !kv.hidden) kv.animate([{transform:"none",opacity:1},{transform:"translateX(-30%)",opacity:.5}],{duration:G_DUR,easing:G_EASE}); }
+    else { const kv=$("#kioskView"); if(kv && !kv.hidden){ pusatLayar(kv); kv.animate([G_DEPAN,G_BELAKANG],{duration:G_DUR,easing:G_EASE}); } }
     geserMasuk(sc,arah);
   }
 }
@@ -891,8 +912,12 @@ function openFlow(id){
 function closeFlow(){
   clearInterval(flow.timer);
   const anim=GERAK && !!$("#scrim") && !!scrNow && !lebarLayar();
-  closeModal(); renderKiosk();
-  const kv=$("#kioskView"); if(anim && kv && !kv.hidden) kv.animate([{transform:"translateX(-30%)",opacity:.6},{transform:"none",opacity:1}],{duration:G_DUR,easing:G_EASE});
+  const id=flow.emp&&flow.emp.id;
+  renderKiosk();
+  const row=id&&document.querySelector(`[data-emp="${id}"]`), r=row&&row.getBoundingClientRect();
+  const keKartu = GERAK && !!scrNow && r && r.bottom>0 && r.top<innerHeight ? r : null;
+  closeModal(keKartu||undefined);
+  const kv=$("#kioskView"); if(anim && kv && !kv.hidden){ pusatLayar(kv); kv.animate([G_BELAKANG,G_DEPAN],{duration:keKartu?560:G_DUR,easing:G_EASE}); }
 }
 function sheet(html){
   sheetRaw(html, closeFlow);
@@ -1030,9 +1055,12 @@ function ringkasHtml(h){
   // jatah izin sengaja tidak ditampilkan ke karyawan
   const tepat=Math.max(0,h.hadir-h.telat), lain=[h.izin?`izin <b>${h.izin}</b>`:"",h.sakit?`sakit <b>${h.sakit}</b>`:"",h.cuti?`cuti <b>${h.cuti}</b>`:""].filter(Boolean);
   const bar = h.hadir ? `<div class="kn-bar">${tepat?`<div class="ok" style="flex:${tepat} 1 0">Tepat waktu ${tepat}</div>`:""}${h.telat?`<div class="tl">Terlambat ${h.telat}</div>`:""}<div class="sisa" aria-hidden="true"></div></div>` : "";
+  // v45: penghargaan — periode ini minimal 5 hari hadir, tidak pernah terlambat, tidak pernah lupa absen
+  const me=flow.me||{}, bolong=(me.alerts||[]).length, sempurna = h.hadir>=5 && h.telat===0 && !(h.lupa||0) && !bolong && !(me.lupaBulan||0);
+  const award = sempurna ? `<div class="kn-award"><i aria-hidden="true">🏆</i><div><b>Absen sempurna!</b><span>Selalu tepat waktu dan tidak pernah lupa absen. Terima kasih, ${esc(firstName(flow.emp?flow.emp.name:""))}!</span></div></div>` : "";
   const ket = !h.hadir ? "Belum ada absen di periode ini." : h.telat===0 ? "Belum pernah terlambat. Keren! ⭐" + (lain.length?` Tercatat ${lain.join(", ")}.`:"") : (lain.length?`Tercatat ${lain.join(", ")}.`:"Besok datang lebih pagi, ya!");
   return `<div class="kn-head">Kehadiran kamu periode ini<span>${esc(periodeGaji())}</span></div>
-    <div class="kn-angka"><b>${h.hadir}</b><span>hari hadir</span></div>${bar}<div class="kn-ket">${ket}</div>`;
+    <div class="kn-angka"><b>${h.hadir}</b><span>hari hadir</span></div>${bar}${sempurna?award:`<div class="kn-ket">${ket}</div>`}`;
 }
 async function loadRingkas(){
   const emp=flow.emp;
