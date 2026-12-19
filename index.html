@@ -645,6 +645,33 @@ button.baris-t:hover{background:#FAFBFC}
 .nama-app{line-height:1.25}
 .a-buka{width:100%;max-width:1240px;margin:0 auto;padding:12px 24px 0}
 @media (max-width:760px){.a-buka{padding:8px 16px 0}}
+/* ===== v46: kotak warna izin/sakit/cuti/lupa absen + formulir ikut warnanya ===== */
+.v3-label{margin:18px 22px 8px;font-size:13px;font-weight:700;color:var(--navy-2)}
+.v3-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 20px}
+.v3-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;min-height:96px;padding:14px;border-radius:22px;transition:transform .12s ease}
+.v3-tile:active{transform:scale(.95)}
+.v3-tile i{font-style:normal;font-size:24px;line-height:1;margin-bottom:auto;padding-bottom:10px}
+.v3-tile b{font-size:15.5px;font-weight:800}
+.v3-tile span{font-size:12px;font-weight:600}
+.sheet.t-tema,.scrim.t-tema{background:var(--t-bg)}
+.t-tema .foto-top,.t-tema .lv-head,.t-tema .tips,.t-tema .field label{color:var(--t-ink)}
+.t-tema .kembali{background:rgba(255,255,255,.75);color:var(--t-ink);border-radius:99px;padding:0 16px;min-height:40px}
+.t-tema .foto-top{padding:16px 22px 0}
+.t-tema .foto-top .ket{color:var(--t-sub)}
+.t-tema .tips{margin:12px 22px 0}
+.t-tema .isian{padding:16px 22px 0}
+.t-tema .bawah{padding:18px 22px 0}
+.t-tema .notice{margin:14px 22px 0}
+.t-tema .tombol-navy{background:var(--t-ink);color:#fff}
+.t-tema .notice{background:rgba(255,255,255,.7)}
+.t-tema .field input,.t-tema .field textarea{background:#fff;border-color:transparent}
+.lv-head{padding:18px 22px 2px}
+.lv-head i{font-style:normal;font-size:44px;line-height:1;display:block;margin-bottom:10px}
+.lv-head h2{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0}
+.lv-head p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--t-sub)}
+.lv-pilih{display:flex;gap:8px;margin:14px 22px 0}
+.lv-pilih button{flex:1;min-height:44px;border-radius:99px;background:rgba(255,255,255,.6);color:var(--t-ink);font-weight:700;font-size:14px}
+.lv-pilih button[aria-pressed="true"]{background:var(--t-ink);color:#fff}
 /* ===== v45: penghargaan absen sempurna (di kartu navy kehadiran) ===== */
 .kn-award{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
 .kn-award i{font-style:normal;font-size:28px;line-height:1;flex:none}
@@ -846,8 +873,8 @@ const G_BELAKANG={transform:"translateX(-22%) scale(.9)",filter:"brightness(.62)
 const G_DEPAN={transform:"none",filter:"brightness(1)",borderRadius:"0px"};
 const G_BAYANG_ON="-24px 0 48px rgba(21,26,40,.32)", G_BAYANG_OFF="0 0 0 rgba(21,26,40,0)";
 // v45: "kartu melar" — yang diketuk (nama, menu, tombol besar) membesar jadi layar penuh; saat selesai mengecil balik ke kartu nama
-let tapRect=null, tapT=0;
-document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("[data-emp],.v3-menu button,.menu button,.tombol-absen,.tombol-navy,.unit");
+let tapRect=null, tapT=0, balikKe=null;
+document.addEventListener("pointerdown",e=>{ const b=e.target.closest&&e.target.closest("[data-emp],.v3-tile,.v3-menu button,.menu button,.tombol-absen,.tombol-navy,.unit");
   if(!b){ tapRect=null; return; } const r=b.getBoundingClientRect(); if(r.width>100&&r.height>36){ tapRect=r; tapT=Date.now(); } else tapRect=null; },true);
 const kotak=(r,rad)=>`inset(${Math.max(0,r.top)}px ${Math.max(0,innerWidth-r.right)}px ${Math.max(0,innerHeight-r.bottom)}px ${Math.max(0,r.left)}px round ${rad}px)`;
 const PENUH="inset(0px 0px 0px 0px round 0px)";
@@ -865,7 +892,7 @@ function geserMasuk(sc, arah){
   let items=[...inn.children]; const h=inn.querySelector(":scope > .hasil");
   if(h) items=[...h.children, ...items.filter(x=>x!==h)];
   while(items.length===1 && items[0].children.length>1) items=[...items[0].children];
-  items.slice(0,9).forEach((el,i)=>el.animate([{opacity:0,transform:asal?"translateY(26px) scale(.97)":`translate(${arah>0?56:-56}px,18px) scale(.96)`},{opacity:1,transform:"none"}],{duration:540,delay:(asal?300:160)+i*70,easing:G_PEGAS,fill:"backwards"}));
+  items.filter(el=>!el.classList.contains("v3-tiles")).slice(0,12).forEach((el,i)=>el.animate([{opacity:0,transform:asal?"translateY(26px) scale(.97)":`translate(${arah>0?56:-56}px,18px) scale(.96)`},{opacity:1,transform:"none"}],{duration:540,delay:(asal?300:160)+i*70,easing:G_PEGAS,fill:"backwards"}));
 }
 // Layar lama dipindah ke luar #modal (langsung di body), tanpa id, tidak bisa diketuk, lalu dihapus setelah geser.
 function geserKeluar(sc, ke, atas){
@@ -895,8 +922,11 @@ function sheetRaw(html, onBack, wide){
   m.innerHTML=`<div class="scrim" id="scrim"><div class="sheet${wide?" lebar":""}" role="dialog" aria-modal="true"><div class="strip"></div><div class="sheet-in">${html}</div></div></div>`;
   const sc=$("#scrim"); sc.scrollTop=0;
   sc.onclick=e=>{ if(e.target.id==="scrim" && onBack) onBack(); };
+  let keKotak=null;
+  if(arah<0 && balikKe){ const el=sc.querySelector(balikKe); if(el){ sc.scrollTop=Math.max(0, el.getBoundingClientRect().top - innerHeight*0.55); const r=el.getBoundingClientRect(); if(r.bottom>0 && r.top<innerHeight) keKotak=r; } }
+  balikKe=null;
   if(arah){
-    if(old){ geserKeluar(old,-arah,arah<0); old.scrollTop=st; }
+    if(old){ geserKeluar(old, keKotak || -arah, arah<0); old.scrollTop=st; }
     else if(lebarLayar()) sc.animate([{opacity:0},{opacity:1}],{duration:250});
     else { const kv=$("#kioskView"); if(kv && !kv.hidden){ pusatLayar(kv); kv.animate([G_DEPAN,G_BELAKANG],{duration:G_DUR,easing:G_EASE}); } }
     geserMasuk(sc,arah);
@@ -1009,8 +1039,9 @@ function renderMe(){
     <div class="aksi">${main}</div>
     ${alBox}
     <div class="minggu" id="minggu" role="group" aria-label="Absen kamu minggu ini">${mingguHtml(flow.hist, m)}</div>
+    <div class="v3-label">Nggak bisa masuk?</div>
+    <div class="v3-tiles">${TILES.map(t=>`<button class="v3-tile" data-tile="${esc(t.k)}" style="background:${t.bg};color:${t.ink}"><i aria-hidden="true">${t.ic}</i><b>${esc(t.nm)}</b><span style="color:${t.sub}">${esc(t.ds)}</span></button>`).join("")}</div>
     <div class="v3-menu">
-      <button class="lebar" id="goLeave">Izin, sakit, cuti, lupa absen</button>
       ${LEMBUR_ON?`<button class="lebar" id="goLem">Ajukan lembur</button>`:""}
       <button id="goHist">Riwayat saya</button>
       <button id="goPin">Ganti PIN</button>
@@ -1018,7 +1049,8 @@ function renderMe(){
   if(flow.hist) $("#ringkas").classList.remove("muat"); else loadRingkas();
   const gc=$("#goClock"); if(gc) gc.onclick=()=>{ flow.photo=null; flow.report=""; flow.tugas=""; renderPhoto(); };
   const gt=$("#goTugas"); if(gt) gt.onclick=()=>{ flow.photo=null; flow.report=""; flow.tugas=""; renderTugas("",true); };
-  $("#goLeave").onclick=()=>{ flow.leaveFor=null; renderLeave(); };
+  $("#modal").querySelectorAll("[data-tile]").forEach(b=>b.onclick=()=>{ flow.leaveFor=null; flow.cuti=null; if(flow.leaveType!==b.dataset.tile && !(b.dataset.tile==="Izin"&&flow.leaveType==="Izin khusus")) flow.leaveKet=""; flow.leaveType=b.dataset.tile; renderLeave(); });
+  if(GERAK) $("#modal").querySelectorAll(".v3-tile").forEach((el,i)=>el.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"none"}],{duration:560,delay:520+i*90,easing:G_PEGAS,fill:"backwards"}));
   $("#modal").querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{ flow.leaveFor=al[+b.dataset.al]; flow.leaveType="Lupa absen (lapor)"; flow.leaveKet=""; renderLeave(); });
   const gl=$("#goLem"); if(gl) gl.onclick=()=>renderLembur();
   $("#goHist").onclick=()=>renderHistory();
@@ -1103,6 +1135,13 @@ function renderTugas(dist,pre){
 }
 
 /* ---------- izin, sakit, cuti, lupa absen ---------- */
+// v46: kotak warna per jenis laporan (Izin khusus ikut kotak Izin)
+const TILES=[
+  {k:"Izin",nm:"Izin",ds:"Ada keperluan",ic:"📝",bg:"#EEEDFE",ink:"#3C3489",sub:"#534AB7"},
+  {k:"Sakit",nm:"Sakit",ds:"Nggak enak badan",ic:"🤒",bg:"#FBEAF0",ink:"#72243E",sub:"#993556"},
+  {k:"Cuti",nm:"Cuti",ds:"Libur terencana",ic:"🏖️",bg:"#E1F5EE",ink:"#085041",sub:"#0F6E56"},
+  {k:"Lupa absen (lapor)",nm:"Lupa absen",ds:"Lapor jam kelewat",ic:"⏰",bg:"#FAEEDA",ink:"#633806",sub:"#854F0B"}];
+const tileOf = t => TILES.find(x=>x.k===t) || (t==="Izin khusus" ? TILES[0] : TILES[3]);
 const LEAVE=[
   ["Izin","Ada keperluan, tidak masuk","Contoh: mengurus surat di kelurahan"],
   ["Izin khusus","Menikah, menikahkan / khitan / baptis anak, istri melahirkan, keluarga meninggal","Contoh: pernikahan saya"],
@@ -1125,9 +1164,11 @@ function renderLeave(){
   const isCuti=!lf&&cur[0]==="Cuti";
   if(isCuti&&!flow.cuti) flow.cuti={from:today,to:today};
   const ph = lf ? (lf.type==="pulang"?"Contoh: pulang jam 18.30, lupa absen pulang":"Contoh: masuk 08.55, pulang 18.30, lupa absen") : cur[2];
-  sheet(`${subTop(lf?"Lapor lupa absen":"Izin, sakit, cuti, lupa absen", esc(`${e.name}, ${storeName(e.store)}`))}
+  const T=tileOf(lf?"Lupa absen (lapor)":cur[0]);
+  sheet(`${subTop("", esc(`${e.name}, ${storeName(e.store)}`))}
+    <div class="lv-head"><i aria-hidden="true">${T.ic}</i><h2>${esc(lf?"Lapor lupa absen":T.nm)}</h2><p>${esc(lf?"Tulis jam yang sebenarnya":cur[0]==="Izin khusus"?LEAVE[1][1]:cur[1])}</p></div>
     ${lf?`<div class="notice">Untuk <b>${esc(lf.dateLong)}</b>. ${lf.type==="pulang"?`Kamu absen masuk ${esc(jm(lf.inStr))} tapi tidak absen pulang. Tulis jam kamu pulang.`:"Tulis jam masuk dan jam pulang kamu. Kalau hari itu kamu izin atau sakit, tulis juga di sini."}</div>`
-      :`<div class="choice">${LEAVE.map(([v,d])=>`<button aria-pressed="${cur[0]===v}" data-lt="${esc(v)}"><b>${esc(v.replace(" (lapor)",""))}</b><span>${esc(d)}</span></button>`).join("")}</div>
+      :`${/^Izin/.test(cur[0])?`<div class="lv-pilih" role="group" aria-label="Jenis izin">${["Izin","Izin khusus"].map(v=>`<button aria-pressed="${cur[0]===v}" data-lt="${v}">${v==="Izin"?"Izin biasa":"Izin khusus"}</button>`).join("")}</div>`:""}
       <p class="tips">${esc(LEAVE_TIP[cur[0]]||"")}</p>`}
     <div class="isian">
     ${isCuti?`<div class="dua">
@@ -1136,10 +1177,11 @@ function renderLeave(){
     <div class="field"><label for="lk">${lf?"Jam dan keterangan":"Alasan / keterangan"}</label><textarea id="lk" rows="3" placeholder="${esc(ph)}">${esc(flow.leaveKet)}</textarea></div></div>
     <div class="bawah"><button class="tombol-navy" id="lSend">${isCuti?"Catat cuti":"Kirim laporan"}</button></div>
     <div class="err pad16" id="lerr" role="alert"></div>`);
+  { const sc=$("#scrim"), sht=$("#modal .sheet"); [sc,sht].forEach(x=>{ if(!x) return; x.classList.add("t-tema"); x.style.setProperty("--t-bg",T.bg); x.style.setProperty("--t-ink",T.ink); x.style.setProperty("--t-sub",T.sub); }); }
   $("#modal").querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{ flow.leaveKet=$("#lk").value; flow.leaveType=b.dataset.lt; renderLeave(); });
   $("#lk").oninput=()=>{ flow.leaveKet=$("#lk").value; };
   if(isCuti){ $("#cF").onchange=ev=>{ flow.cuti.from=ev.target.value; if(!flow.cuti.to||flow.cuti.to<flow.cuti.from){ flow.cuti.to=flow.cuti.from; $("#cT").value=flow.cuti.to; } }; $("#cT").onchange=ev=>{ flow.cuti.to=ev.target.value; }; }
-  $("#backMe").onclick=()=>{ flow.leaveFor=null; flow.cuti=null; renderMe(); };
+  $("#backMe").onclick=()=>{ balikKe = lf ? null : `[data-tile="${T.k}"]`; flow.leaveFor=null; flow.cuti=null; renderMe(); };
   $("#lSend").onclick=async()=>{
     const ket=$("#lk").value.trim(); if(!ket){ $("#lerr").textContent="Tulis alasannya dulu."; return; }
     if(isCuti){ if(!flow.cuti.from||!flow.cuti.to){ $("#lerr").textContent="Isi tanggal mulai dan sampai."; return; } if(flow.cuti.to<flow.cuti.from){ $("#lerr").textContent="Tanggal sampai tidak boleh sebelum tanggal mulai."; return; } }
