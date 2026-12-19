@@ -5,11 +5,11 @@
 <script>window.KONSTRA_API = "https://script.google.com/macros/s/AKfycbyNIhwNeRhhxcP1HM9zmq5PMVozGyfHaqnG0qFns5O4raMed5KSdVSK1uz1bujj7gf9rA/exec";</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4F6F9">
+<meta name="theme-color" content="#F3F0EB">
 <title>Absensi Konstra</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=Caveat:wght@600;700&display=swap">
 <style>
 /* Desain v2 (disetujui Stu 11 Des 2026): warna toko KNP Mart. Putih dinding, garis oranye-navy-oranye, struk mesin kasir. */
 :root{
@@ -485,6 +485,166 @@ button.baris-t:hover{background:#FAFBFC}
   .jam .angka{font-size:56px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== Desain v3 (19 Des 2026, disetujui Stu): latar krem hangat, judul tebal-tipis, angka besar tipis, kartu & tombol bulat ===== */
+:root{--dinding:#F3F0EB;--garis:#E2DCD3;--krem-2:#DDD6CB}
+.strip{display:none}
+.v3-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.v3-logo{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
+.v3-logo .logo-pt{height:auto;width:40px;mix-blend-mode:normal}
+.v3-nama{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.v3-nama b{font-size:15px;font-weight:800;white-space:nowrap}
+.v3-nama span{font-size:12px;color:var(--navy-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3-pill{min-height:44px;padding:0 16px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1px var(--garis);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
+.v3-buka{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:99px;background:#fff}
+.v3-buka.gelap{background:var(--navy);color:#fff}
+.v3-buka>i{font-style:normal;font-size:20px;flex:none}
+.v3-buka>div{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.v3-buka>div b{font-size:13px;font-weight:700}
+.v3-buka>div span{font-size:12px;color:var(--navy-2)}
+.v3-buka.gelap>div span{color:#D5D9E6}
+.v3-buka>em{font-style:normal;min-height:36px;padding:0 12px;border-radius:99px;background:var(--jeruk);color:var(--navy);display:flex;align-items:center;font-size:13px;font-weight:800;white-space:nowrap;flex:none}
+/* layar depan */
+.kiosk-top{justify-content:space-between;padding:20px 20px 0}
+.jam{padding:20px 20px 0}
+.jam .angka{font-size:80px;font-weight:200;letter-spacing:-.05em}
+.jam .tgl{margin-top:2px}
+.k-buka{padding:16px 20px 0}
+.k-head{display:block;padding:22px 20px 0}
+.tanya{font-size:30px;line-height:1.15;letter-spacing:-.03em;font-weight:800}
+.tanya span{display:block;font-weight:300}
+.k-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.k-pills .p{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:99px;background:#fff;font-size:13px;font-weight:600}
+.k-pills .p.ok{background:var(--hijau-muda);color:#1F5C42}
+.k-pills .p.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--hijau)}
+.k-pills .unit{min-height:34px;box-shadow:none;margin-left:auto}
+.cari{display:block;max-width:none;margin-top:14px}
+.cari input{min-height:52px;border-radius:99px;box-shadow:none;padding-left:46px;font-size:15px}
+.cari svg{left:18px}
+.daftar{background:none;margin:14px 20px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kiosk-grup{padding:8px 4px 0}
+.orang{background:#fff;border-radius:24px;padding:14px 16px;gap:14px;min-height:72px}
+.orang:hover{background:#FFFCF8}
+.orang+.orang{border-top:0}
+.orang .av,.v3-av{width:44px;height:44px}
+.orang .nm{font-weight:700;font-size:16px;white-space:normal;overflow:visible;line-height:1.25}
+.orang .jb{font-size:13px}
+.orang .st{font-size:12px;padding:6px 11px;border-radius:99px;background:var(--dinding)}
+.st.masuk{background:var(--hijau-muda);color:#1F5C42}
+.st.pulang{background:var(--abu)}
+.st.izin{background:var(--jeruk-muda)}
+.kaki{padding:18px 20px 22px}
+@media (min-width:900px){
+  .k-side{border-radius:28px;padding-bottom:22px;width:390px}
+  .k-head{padding:4px 0 0}
+  .daftar{margin:14px 0 0}
+  .kaki{padding:18px 0 22px}
+}
+/* dashboard karyawan */
+.me-top{justify-content:space-between;padding:20px 20px 0}
+.v3-sapa{display:flex;align-items:center;gap:14px;padding:20px 20px 0}
+.v3-sapa .av{width:60px;height:60px;font-size:20px;font-weight:800}
+.v3-sapa h2{margin:0;font-size:30px;line-height:1.12;letter-spacing:-.03em;font-weight:800;min-width:0}
+.v3-sapa h2 span{display:block;font-weight:300}
+.v3-info{margin:12px 20px 0;font-size:15px;line-height:1.45;color:var(--navy-2)}
+.v3-info b{color:var(--navy)}
+.me-buka{padding:16px 20px 0}
+.kartu-navy{margin:16px 20px 0;border-radius:28px;background:var(--navy);color:#fff;padding:20px;display:flex;flex-direction:column;gap:14px}
+.kn-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#D5D9E6}
+.kn-head span{font-size:12px;color:#AEB4C8;white-space:nowrap}
+.kn-angka{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kn-angka b{font-size:64px;line-height:.95;font-weight:200;letter-spacing:-.05em}
+.kn-angka span{font-size:20px;font-weight:300;color:#AEB4C8}
+.kn-bar{display:flex;gap:4px;height:34px}
+.kn-bar div{border-radius:99px;font-size:12px;font-weight:700;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;min-width:0}
+.kn-bar .ok{background:#FFE2C4;color:var(--navy)}
+.kn-bar .tl{background:var(--jeruk);color:var(--navy);justify-content:center;flex:0 0 auto}
+.kn-bar .sisa{flex:1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 6px,rgba(255,255,255,.04) 6px 12px)}
+.kn-ket{font-size:13px;color:#D5D9E6}
+.kn-ket b{color:#fff}
+.kartu-navy.muat{color:#D5D9E6;font-size:14px}
+.aksi{padding:16px 20px 0}
+.tombol-absen{min-height:64px;border-radius:99px;background:var(--jeruk);color:var(--navy);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 26px;font-size:18px;box-shadow:none}
+.tombol-absen:hover{background:#E8761A}
+.tombol-absen .panah{width:48px;height:48px;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none}
+.tombol-absen:disabled{background:#F4C9A4;color:#7A6A5C}
+#doClock,#tgSend{justify-content:center;padding:0 20px}
+.tombol-navy{border-radius:99px;min-height:60px}
+.tombol-mati{border-radius:99px;background:var(--krem-2)}
+.ghost{border-radius:99px;box-shadow:none}
+.beres{margin:14px 20px 0;border-radius:24px;box-shadow:none;background:#fff;padding:8px 18px}
+.beres-judul{color:#B83A1A;font-size:13px}
+.b-row{border-top:1px solid #F1E9E0}
+.b-row .btn.merah{border-radius:99px;background:var(--rak-muda);color:#B83A1A}
+.minggu{margin:14px 20px 0;border-radius:24px}
+.mh.kini{background:var(--navy)}
+.v3-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 20px 0}
+.v3-menu button{min-height:48px;border-radius:99px;background:#fff;font-size:14px;font-weight:600;padding:0 14px}
+.v3-menu button.lebar{grid-column:1/-1}
+/* layar absen berhasil */
+.sheet.t-jeruk,.scrim.t-jeruk{background:var(--jeruk)}
+.sheet.t-navy,.scrim.t-navy{background:var(--navy)}
+.sheet.t-navy{color:#fff}
+.hasil{display:flex;flex-direction:column;gap:16px;padding:20px 20px 0;flex:1}
+.hasil-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.t-navy .v3-nama span{color:#D5D9E6}
+.t-jeruk .v3-nama span{color:var(--navy)}
+.tercatat{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:99px;background:var(--navy);color:#fff;font-size:13px;font-weight:700;flex:none}
+.t-navy .tercatat{background:var(--jeruk);color:var(--navy)}
+.hasil-jam{margin-top:14px}
+.hasil-jam small{display:block;font-size:15px;font-weight:600}
+.t-navy .hasil-jam small{color:#D5D9E6}
+.hasil-jam b{display:block;font-size:104px;line-height:.95;font-weight:200;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.hasil-sapa{display:flex;align-items:center;gap:14px}
+.hasil-sapa i{font-style:normal;width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:44px;flex:none}
+.t-navy .hasil-sapa i{background:var(--jeruk)}
+.hasil-sapa h2{margin:0;font-size:30px;line-height:1.12;letter-spacing:-.03em;font-weight:800;min-width:0}
+.hasil-sapa h2 span{display:block;font-weight:300}
+.hasil-pesan{margin:0;font-size:16px;line-height:1.45;font-weight:500}
+.hati{border-radius:24px;background:rgba(255,255,255,.08);padding:16px 18px;display:flex;align-items:center;gap:14px}
+.hati i{font-style:normal;font-size:30px;flex:none}
+.hati b{display:block;font-size:16px;font-weight:800}
+.hati span{font-size:14px;color:#D5D9E6}
+.hasil-isi{margin-top:auto;border-radius:28px;background:#fff;color:var(--navy);padding:4px 20px}
+.hasil-isi div{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-top:1px solid #EFE9E1;font-size:15px}
+.hasil-isi div:first-child{border-top:0}
+.hasil-isi span{color:var(--navy-2);font-size:14px;flex:none}
+.hasil-isi b{text-align:right;min-width:0;overflow-wrap:anywhere}
+.hasil-isi .ok{color:#1F5C42}
+.hasil-isi .telat{color:#B83A1A}
+.hasil .minggu{margin:0}
+.hasil-bawah{padding:16px 20px 0;display:grid;gap:8px}
+.t-jeruk .catat{color:var(--navy)}
+.t-navy .catat{color:#D5D9E6}
+.t-navy .tombol-navy{background:var(--jeruk);color:var(--navy)}
+/* admin */
+.a-top{background:var(--dinding);border-bottom:0}
+.a-top .logo-pt{mix-blend-mode:normal}
+.btn{border-radius:99px}
+.btn.kecil{border-radius:99px}
+.panel,.slip{border-radius:24px}
+.slip::after{display:none}
+.slip{box-shadow:none}
+.pilih{border-radius:99px}
+.chip{border-radius:99px}
+.v3-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:99px;background:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+@media (max-width:760px){
+  .a-top{padding:14px 16px 6px}
+  .salin-bawah .btn{border-radius:99px;background:var(--navy);color:#fff;box-shadow:none}
+  .m-nav{left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:99px;background:var(--navy);border-top:0;padding:8px;box-shadow:0 14px 30px -14px rgba(21,26,40,.6)}
+  .m-nav button{color:#D5D9E6;border-radius:99px}
+  .m-nav button[aria-current="page"]{background:#fff;color:var(--navy)}
+  .a-body{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:380px){
+  .jam .angka{font-size:68px}
+  .hasil-jam b{font-size:88px}
+  .tanya,.v3-sapa h2,.hasil-sapa h2{font-size:26px}
+}
+.nama-app small.a-pt{display:block;font-size:12px;font-weight:500;color:var(--navy-2);white-space:nowrap}
+.nama-app{line-height:1.25}
+.a-buka{width:100%;max-width:1240px;margin:0 auto;padding:12px 24px 0}
+@media (max-width:760px){.a-buka{padding:8px 16px 0}}
 </style>
 </head>
 <body>
@@ -540,6 +700,22 @@ const kosong = (judul, isi) => `<div class="kosong"><b>${judul}</b>${isi||""}</d
 const memuat = (txt=MEMUAT) => `<div class="kosong memuat" role="status">${esc(txt)}</div>`;
 const gagal = (id, detail) => `<div class="kosong gagal" role="alert"><b>${GAGAL}</b>${detail?`<span class="ket">${esc(detail)}</span>`:""}<br><button class="btn" id="${id}">Muat ulang</button></div>`;
 
+/* ---------- desain v3: logo + nama PT, hitung mundur buka toko ---------- */
+const TGL_BUKA="2027-01-18"; // target buka KNP Mart (Senin, 18 Januari 2027). Strip hilang sendiri setelah tanggal ini.
+const brandV3 = () => `<div class="v3-brand"><span class="v3-logo">${logoImg()}</span><span class="v3-nama"><b>KNP Mart</b><span>PT Konstra Niaga Pratama</span></span></div>`;
+const sisaBuka = () => { const [y,m,d]=jk(nowMs()).key.split("-").map(Number), [y2,m2,d2]=TGL_BUKA.split("-").map(Number); return Math.round((Date.UTC(y2,m2-1,d2)-Date.UTC(y,m-1,d))/864e5); };
+function bukaHtml(sub, gelap){
+  const n=sisaBuka(); if(n<0) return "";
+  const [y,m,d]=TGL_BUKA.split("-").map(Number);
+  return `<div class="v3-buka${gelap?" gelap":""}"><i aria-hidden="true">${n===0?"🎉":"🚀"}</i><div><b>${n===0?"Hari ini KNP Mart buka!":`Target buka: ${d} ${BULAN[m-1]}`}</b><span>${esc(sub)}</span></div>${n>0?`<em>${n} hari lagi</em>`:""}</div>`;
+}
+const PANAH = `<span class="panah" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>`;
+const CENTANG = c => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg>`;
+function periodeGaji(){ // 28 s/d 27 bulan berikutnya
+  const t=jk(nowMs()); const s=t.d>=28?new Date(Date.UTC(t.y,t.mo-1,28)):new Date(Date.UTC(t.y,t.mo-2,28)); const e=new Date(Date.UTC(s.getUTCFullYear(),s.getUTCMonth()+1,27));
+  const f=x=>`${x.getUTCDate()} ${BULAN[x.getUTCMonth()].slice(0,3)}`; return `${f(s)} – ${f(e)}`;
+}
+
 const S = { data:null, offset:0, mode:"kiosk", store: URL_TOKO || ls.get("konstra_unit") || "", search:"", sync:"", loadErr:"",
   adminPin:null, adminRole:"admin", adminSelf:"", sheetUrl:"", tab:"hari", day:null, dayStore:"all", dayData:null, dayErr:"", recFrom:null, recTo:null, recStore:"all", recData:null, recErr:"", recPreset:null, recOpen:null,
   wkStart:null, wkUnit:"all", wkData:null, wkErr:"" };
@@ -588,7 +764,7 @@ function stFor(e){
   if(st.action==="in"){
     if(st.leave) return `<span class="st izin">${esc(st.leave)}</span>`;
     const sh=shiftOf(e.shift), a=toMin(sh.start), t=jk(nowMs()), nm=t.h*60+t.mi;
-    if(a!==null && !st.closed && nm < a-60) return `<span class="st belum">Mulai ${esc(jm(sh.start))}</span>`;
+    if(a!==null && !st.closed && nm < a-60) return `<span class="st belum">Mulai ${esc(jm(sh.start))}</span>`; // jam masuk, bukan nama shift
     return `<span class="st belum">Belum absen</span>`;
   }
   if(st.action==="out") return `<span class="st masuk">Masuk ${esc(jm(st.inStr))}</span>`;
@@ -598,38 +774,35 @@ function renderKiosk(){
   const v=$("#kioskView"); if(S.mode!=="kiosk"){ v.hidden=true; return; } v.hidden=false;
   const t=jk(nowMs());
   const keep=document.activeElement && document.activeElement.id==="q";
-  let side="", body="";
+  let pills="", body="";
   if(!S.data){
-    side=`<div class="jam"><div class="angka" id="bigclock">${pad2(t.h)}.${pad2(t.mi)}</div><div class="tgl">${esc(longDate(t.key))}</div></div>`;
     body = S.loadErr ? gagal("kRetry", S.loadErr) : memuat();
   } else {
     const all=S.data.employees, q=S.search.trim().toLowerCase();
     const done=all.filter(e=>((S.data.status[e.id]||{}).action||"in")!=="in").length;
-    const nm=t.h*60+t.mi;
-    // cuma shift yang dipakai karyawan aktif (di unit terpilih) yang ditampilkan
-    const used=new Set(all.filter(e=>!S.store||e.store===S.store).map(e=>shiftOf(e.shift).id));
-    const curs=S.data.shifts.filter(s=>{if(!used.has(s.id))return false;const a=+s.start.slice(0,2)*60+ +s.start.slice(3), b=+s.end.slice(0,2)*60+ +s.end.slice(3); return a<b? nm>=a&&nm<b : nm>=a||nm<b;});
-    side=`<div class="jam"><div class="angka" id="bigclock">${pad2(t.h)}.${pad2(t.mi)}</div><div class="tgl">${esc(longDate(t.key))}</div>
-      <div class="jam-info">${curs.length?`Shift berjalan: ${curs.map(c=>`<b>${esc(c.name)}</b> ${esc(jm(c.start))}–${esc(jm(c.end))}`).join(", ")}`:"Di luar jam shift"}<br><b>${done}</b> sudah absen, <b>${Math.max(0,all.length-done)}</b> belum</div></div>`;
+    pills=`<span class="p ok">${done} sudah absen</span><span class="p">${Math.max(0,all.length-done)} belum</span>`;
     const list=q ? all.filter(e=>e.name.toLowerCase().includes(q)) : all.slice();
     // kelompok per unit; unit terpilih paling atas
     const order=(S.data.stores||[]).map(s=>s.id);
     const groups={}; list.forEach(e=>(groups[e.store]||(groups[e.store]=[])).push(e));
     const keys=Object.keys(groups).sort((a,b)=>(a===S.store?-1:b===S.store?1:0)||((order.indexOf(a)+1||99)-(order.indexOf(b)+1||99))||String(a).localeCompare(String(b)));
-    body = list.length ? `<div class="daftar">${keys.map(k=>`<div class="kiosk-grup">${esc(storeName(k))}</div>`+groups[k].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(e=>`<button class="orang" data-emp="${esc(e.id)}">${av(e.name)}<span class="info"><span class="nm" style="display:block">${esc(e.name)}</span><span class="jb" style="display:block">${esc(e.role||"Karyawan")}</span></span>${stFor(e)}</button>`).join("")).join("")}</div>`
-      : kosong(q?"Nama tidak ditemukan":"Belum ada karyawan", q?"Coba ejaan lain.":"Tambahkan di Google Sheet, tab Karyawan.");
+    body = list.length ? `<div class="daftar">${keys.map(k=>(keys.length>1?`<div class="kiosk-grup">${esc(storeName(k))}</div>`:"")+groups[k].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(e=>`<button class="orang" data-emp="${esc(e.id)}">${av(e.name)}<span class="info"><span class="nm" style="display:block">${esc(e.name)}</span><span class="jb" style="display:block">${esc(e.role||"Karyawan")}</span></span>${stFor(e)}</button>`).join("")).join("")}</div>`
+      : `<div class="daftar">${kosong(q?"Nama tidak ditemukan":"Belum ada karyawan", q?"Coba ejaan lain.":"Tambahkan di Google Sheet, tab Karyawan.")}</div>`;
   }
-  v.innerHTML=`<div class="kiosk"><div class="strip"></div><div class="k-wrap">
+  const buka=bukaHtml("Yuk siapin bareng!", true);
+  v.innerHTML=`<div class="kiosk"><div class="k-wrap">
     <aside class="k-side">
-      <div class="kiosk-top"><div class="brand">${logoImg()}<div class="brand-nama"><b>Konstra Niaga Pratama</b><span>Absensi karyawan</span></div></div></div>
-      ${side}
+      <div class="kiosk-top">${brandV3()}<button class="v3-pill" id="toAdmin" aria-label="Masuk admin"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Admin</button></div>
+      <div class="jam"><div class="angka" id="bigclock">${pad2(t.h)}.${pad2(t.mi)}</div><div class="tgl">${esc(longDate(t.key))}</div></div>
+      ${buka?`<div class="k-buka">${buka}</div>`:""}
     </aside>
     <section class="k-main">
-      <div class="k-head"><h1 class="tanya">Siapa yang absen?</h1><button class="unit" id="pickStore" aria-label="Pilih unit">${esc(S.store&&S.data?storeName(S.store):"Semua unit")} ▾</button>
+      <div class="k-head"><h1 class="tanya">Siapa yang<span>absen ${sapaan(t.h)} ini?</span></h1>
+        <div class="k-pills">${pills}<button class="unit" id="pickStore" aria-label="Pilih unit">${esc(S.store&&S.data?storeName(S.store):"Semua unit")} ▾</button></div>
         <label class="cari"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Cari nama" value="${esc(S.search)}" aria-label="Cari nama karyawan"></label></div>
+        <input id="q" type="search" placeholder="Cari nama kamu" value="${esc(S.search)}" aria-label="Cari nama karyawan"></label></div>
       ${body}
-      <div class="kaki"><span class="sync"><i class="dot" id="syncdot"></i><span id="synctxt"></span></span><span>Ketuk nama kamu untuk absen</span><button class="btn" id="toAdmin">Admin</button></div>
+      <div class="kaki"><span class="sync"><i class="dot" id="syncdot"></i><span id="synctxt"></span></span><span>Ketuk nama kamu untuk absen</span></div>
     </section></div></div>`;
   syncUi();
   $("#pickStore").onclick=chooseStore;
@@ -720,16 +893,15 @@ async function pinKey(k){
 function sapaan(h){ return h>=4&&h<11?"pagi":h>=11&&h<15?"siang":h>=15&&h<18?"sore":"malam"; }
 function renderMe(){
   const e=flow.emp, m=flow.me||{action:flow.action}, sh=shiftOf(e.shift), t=jk(nowMs()), nm=t.h*60+t.mi;
-  const shTxt = sh.start ? `<b>${esc(jm(sh.start))}–${esc(jm(sh.end))}</b>` : "";
   let info;
   if(m.action==="in"){
     if(m.leave) info=`Hari ini kamu tercatat <b>${esc(m.leave.toLowerCase())}</b>.`;
     else {
       const a=toMin(sh.start), sisa=a===null?null:a-nm;
-      info = `Shift ${esc(String(sh.name||"").toLowerCase())} kamu ${shTxt}` + (sisa!==null&&sisa>0&&sisa<=180&&!m.closed ? `, dimulai ${sisa} menit lagi.` : ".");
+      info = sh.start ? `Jam masuk kamu <b>${esc(jm(sh.start))}</b>` + (sisa!==null&&sisa>0&&sisa<=180&&!m.closed ? `, ${sisa} menit lagi.` : ".") : "";
     }
   } else if(m.action==="out"){
-    info=`Kamu masuk jam <b>${esc(jm(m.inStr))}</b>${m.late>0?`, <b class="merah">terlambat ${esc(mnt(m.late))}</b>`:""}. Shift selesai jam <b>${esc(jm(sh.end))}</b>.`;
+    info=`Kamu masuk jam <b>${esc(jm(m.inStr))}</b>${m.late>0?`, <b class="merah">terlambat ${esc(mnt(m.late))}</b>`:""}. Jam pulang <b>${esc(jm(sh.end))}</b>.`;
   } else {
     info = m.outStr ? `Absen hari ini lengkap: masuk <b>${esc(jm(m.inStr))}</b>, pulang <b>${esc(jm(m.outStr))}</b>.` : `Kamu masuk jam <b>${esc(jm(m.inStr))}</b>. Absen hari ini sudah ditutup.`;
   }
@@ -738,24 +910,27 @@ function renderMe(){
     : m.action==="in"&&m.closed ? `<button class="tombol-mati" disabled>Absen masuk ditutup jam ${esc(jm(m.closed))}</button>`
     : m.action==="done" ? (m.outStr ? `<button class="tombol-mati" disabled>Sudah absen pulang hari ini</button>`
       : `<button class="tombol-mati" disabled>Absen hari ini sudah ditutup</button><small>Lupa absen pulang? Lapor lewat menu <b>Izin, sakit, cuti, lupa absen</b>.</small>`)
-    : `<button class="tombol-absen" id="goClock">${m.action==="in"?"Absen masuk":"Absen pulang"}</button><small>${m.action==="in"?"Ambil selfie dulu, lokasi dicek otomatis.":overnight?"Ambil selfie dan tulis laporan kerja hari ini.":"Absen pulang bisa sampai jam 00.00."}</small>`;
+    : `<button class="tombol-absen" id="goClock">${m.action==="in"?"Absen masuk":"Absen pulang"}${PANAH}</button><small>${m.action==="in"?"Ambil selfie dulu, lokasi dicek otomatis.":overnight?"Ambil selfie dan tulis laporan kerja hari ini.":"Absen pulang bisa sampai jam 00.00."}</small>`;
   const al=m.alerts||[], alOpen=al.filter(a=>!a.reported).length, lb=m.lupaBulan||0, tk=m.tegurKe||4;
   const lbTxt = lb ? `<p><b>Bulan ini kamu sudah lupa absen ${lb} kali.</b> ${lb>=tk?"Kamu akan ditegur atasan.":`Lupa absen lebih dari ${tk-1} kali sebulan akan ditegur atasan.`}</p>` : "";
   const alBox = al.length||lb ? `<div class="beres" role="status"><div class="beres-judul">${al.length?(alOpen?`${alOpen} absen belum dilaporkan`:"Laporan lupa absen kamu sedang dicek admin"):"Jangan lupa absen pulang"}</div>
       ${alOpen?`<p>Lapor sekarang supaya jam kerja kamu benar dan tidak dihitung alpa.</p>`:""}${lbTxt}
       ${al.slice(0,5).map((a,i)=>`<div class="b-row"><div><b>${esc(a.dateLong)}</b>${a.type==="pulang"?`Lupa absen pulang. Tercatat pulang ${esc(jm(a.outStr))} (otomatis)`:"Tidak ada absen masuk dan pulang"}</div>
         ${a.reported?`<span class="sudah">Sudah dilapor</span>`:`<button class="btn kecil merah" data-al="${i}">Lapor</button>`}</div>`).join("")}</div>` : "";
-  sheet(`${meTop(e)}
-    <div class="sapa"><h2>Selamat ${sapaan(t.h)}, ${esc(firstName(e.name))}.</h2><p>${info}</p></div>
-    <div class="minggu" id="minggu" role="group" aria-label="Absen kamu minggu ini">${mingguHtml(flow.hist, m)}</div>
+  const buka=bukaHtml("Kerja kamu ikut menentukan.");
+  sheet(`<div class="me-top">${brandV3()}<button class="v3-pill" data-close>Keluar</button></div>
+    <div class="v3-sapa">${av(e.name)}<h2><span>Selamat ${sapaan(t.h)},</span>${esc(firstName(e.name))}! 👋</h2></div>
+    ${info?`<p class="v3-info">${info}</p>`:""}
+    ${buka?`<div class="me-buka">${buka}</div>`:""}
+    <div class="kartu-navy muat" id="ringkas" role="status">${flow.hist?ringkasHtml(flow.hist):"Mengambil kehadiran kamu dari Google Sheet…"}</div>
     <div class="aksi">${main}</div>
     ${alBox}
-    <div class="ringkas muat" id="ringkas" role="status">${flow.hist?ringkasHtml(flow.hist):"Mengambil ringkasan dari Google Sheet…"}</div>
-    <div class="menu">
-      <button id="goLeave">Izin, sakit, cuti, lupa absen <span aria-hidden="true">›</span></button>
-      ${LEMBUR_ON?`<button id="goLem">Ajukan lembur <span aria-hidden="true">›</span></button>`:""}
-      <button id="goHist">Riwayat saya <span aria-hidden="true">›</span></button>
-      <button id="goPin">Ganti PIN <span aria-hidden="true">›</span></button>
+    <div class="minggu" id="minggu" role="group" aria-label="Absen kamu minggu ini">${mingguHtml(flow.hist, m)}</div>
+    <div class="v3-menu">
+      <button class="lebar" id="goLeave">Izin, sakit, cuti, lupa absen</button>
+      ${LEMBUR_ON?`<button class="lebar" id="goLem">Ajukan lembur</button>`:""}
+      <button id="goHist">Riwayat saya</button>
+      <button id="goPin">Ganti PIN</button>
     </div>`);
   if(flow.hist) $("#ringkas").classList.remove("muat"); else loadRingkas();
   const gc=$("#goClock"); if(gc) gc.onclick=()=>{ flow.photo=null; flow.report=""; flow.tugas=""; renderPhoto(); };
@@ -794,9 +969,12 @@ function mingguHtml(h, m){
     <div class="minggu-ket">${h?"Angka = jam masuk. Hijau tepat waktu, merah terlambat, – tidak absen.":"Mengambil absen minggu ini…"}</div>`;
 }
 function ringkasHtml(h){
-  const q=h.quota;
-  return `Periode gaji ini kamu hadir <b>${h.hadir} hari</b>${h.telat?` dan terlambat <b>${h.telat} kali</b>`:h.hadir?` dan <b>belum pernah terlambat</b>`:""}.`
-    ; // jatah izin sengaja tidak ditampilkan ke karyawan
+  // jatah izin sengaja tidak ditampilkan ke karyawan
+  const tepat=Math.max(0,h.hadir-h.telat), lain=[h.izin?`izin <b>${h.izin}</b>`:"",h.sakit?`sakit <b>${h.sakit}</b>`:"",h.cuti?`cuti <b>${h.cuti}</b>`:""].filter(Boolean);
+  const bar = h.hadir ? `<div class="kn-bar">${tepat?`<div class="ok" style="flex:${tepat} 1 0">Tepat waktu ${tepat}</div>`:""}${h.telat?`<div class="tl">Terlambat ${h.telat}</div>`:""}<div class="sisa" aria-hidden="true"></div></div>` : "";
+  const ket = !h.hadir ? "Belum ada absen di periode ini." : h.telat===0 ? "Belum pernah terlambat. Keren! ⭐" + (lain.length?` Tercatat ${lain.join(", ")}.`:"") : (lain.length?`Tercatat ${lain.join(", ")}.`:"Besok datang lebih pagi, ya!");
+  return `<div class="kn-head">Kehadiran kamu periode ini<span>${esc(periodeGaji())}</span></div>
+    <div class="kn-angka"><b>${h.hadir}</b><span>hari hadir</span></div>${bar}<div class="kn-ket">${ket}</div>`;
 }
 async function loadRingkas(){
   const emp=flow.emp;
@@ -805,13 +983,13 @@ async function loadRingkas(){
     if(flow.emp!==emp) return;
     flow.hist=h; const box=$("#ringkas"); if(box){ box.classList.remove("muat"); box.innerHTML=ringkasHtml(h); }
     const mg=$("#minggu"); if(mg) mg.innerHTML=mingguHtml(h, flow.me);
-  }catch(err){ const box=$("#ringkas"); if(box) box.textContent="Ringkasan bulan ini belum bisa dimuat. Buka Riwayat saya untuk mencoba lagi."; const mk=document.querySelector("#minggu .minggu-ket"); if(mk) mk.textContent="Absen minggu ini belum bisa dimuat."; }
+  }catch(err){ const box=$("#ringkas"); if(box) box.textContent="Kehadiran kamu belum bisa dimuat. Buka Riwayat saya untuk mencoba lagi."; const mk=document.querySelector("#minggu .minggu-ket"); if(mk) mk.textContent="Absen minggu ini belum bisa dimuat."; }
 }
 
 /* ---------- selfie ---------- */
 function renderPhoto(){
   const e=flow.emp, isIn=flow.action==="in", sh=shiftOf(e.shift);
-  sheet(`${subTop("Ambil foto absen", `${isIn?"Absen masuk":"Absen pulang"}${flow.tugas?", tugas luar":`, shift ${esc(sh.name)} ${esc(jm(sh.start))}–${esc(jm(sh.end))}`}`)}
+  sheet(`${subTop("Ambil foto absen", `${isIn?"Absen masuk":"Absen pulang"}${flow.tugas?", tugas luar":""}`)}
     <button class="kamera" id="camBox" aria-label="${flow.photo?"Foto ulang":"Ambil foto"}">${flow.photo?`<img src="${flow.photo}" alt="Foto absen">`:`<span class="oval"></span><p>Ketuk untuk ambil selfie. Wajah harus jelas di dalam garis.</p>`}</button>
     <div class="lokasi"><span>Aplikasi akan cek lokasi kamu. Kalau HP minta izin lokasi, tekan <b>Izinkan</b>.</span></div>
     ${isIn?"":`<div class="isian"><div class="field"><label for="rep">Laporan kerja hari ini</label><textarea id="rep" rows="4" placeholder="Contoh: input data penjualan, cek stok gudang, rapat dengan supplier">${esc(flow.report)}</textarea><span class="ket">Tulis singkat apa saja yang dikerjakan hari ini.</span></div></div>`}
@@ -1002,33 +1180,38 @@ async function submit(){
 const tglStruk = k => { const [y,m,d]=String(k||"").split("-"); return k ? `${HARI[dowOf(k)].slice(0,3)} ${d}/${m}/${y}` : ""; };
 function renderReceipt(r){
   const isOut=r.action==="out"||(r.already&&r.outStr!=="–");
+  const nama=esc(firstName(r.name)), sh=shiftOf(flow.emp&&flow.emp.shift), n=sisaBuka();
   let st;
-  if(isOut) st = r.ot? `<span>Lembur ${dur(r.ot)}</span>` : r.early>0? `<span class="telat">Pulang cepat ${mnt(r.early)}</span>` : `<span class="ok">Sesuai jadwal</span>`;
-  else st = r.late>0? `<span class="telat">Terlambat ${mnt(r.late)}</span>` : `<span class="ok">Tepat waktu</span>`;
-  const nama=firstName(r.name);
-  const tulisan = r.already ? "" : isOut ? `Terima kasih atas kerja kerasnya hari ini, ${esc(nama)}.` : `Terima kasih sudah datang, ${esc(nama)}.`;
-  sheet(`<div class="printer"></div>
-    <div class="kertas-wrap"><div class="struk cetak" role="status">
-      ${strukHead(r.store)}<hr>
-      <div class="c judul">${r.already?"SUDAH ABSEN HARI INI":isOut?"BUKTI ABSEN PULANG":"BUKTI ABSEN MASUK"}</div><hr>
-      <div class="bar"><span>Nama</span><span>${esc(r.name)}</span></div>
-      <div class="bar"><span>Shift</span><span>${esc(r.shiftName)} ${esc(jm(r.shiftTime))}</span></div>
-      <div class="bar"><span>Tanggal</span><span>${esc(tglStruk(r.date))}</span></div>
-      <div class="bar"><span>Jam masuk</span><span>${isOut?esc(jm(r.inStr)):`<b>${esc(jm(r.inStr))}</b>`}</span></div>
-      ${isOut||r.already?`<div class="bar"><span>Jam pulang</span><span>${isOut?`<b>${esc(jm(r.outStr))}</b>`:esc(jm(r.outStr))}</span></div>`:""}
-      ${isOut?`<div class="bar"><span>Jam kerja</span><span>${dur(r.work)}</span></div>`:""}
-      <div class="bar"><span>Status</span>${st}</div>
-      ${r.geo?`<div class="bar"><span>Lokasi</span><span>${esc(r.geo)}</span></div>`:""}
-      <hr>
-      <div class="bar kecil"><span>No. ${esc(r.no)}</span><span>${r.already?"":"Foto ✓"}</span></div>
-      ${tulisan?`<div class="tulisan">${tulisan}</div>`:""}
-    </div></div>
-    <div class="bawah"><button class="tombol-navy" data-close>Selesai</button>
-    <div class="catat" id="cd">Tersimpan di Riwayat saya. Kembali otomatis dalam 6 detik.</div></div>`);
-  let n=6; clearInterval(flow.timer);
-  flow.timer=setInterval(()=>{ n--; const cd=$("#cd"); if(cd) cd.textContent=`Tersimpan di Riwayat saya. Kembali otomatis dalam ${n} detik.`; if(n<=0) closeFlow(); },1000);
+  if(isOut) st = r.ot? `<b>Lembur ${dur(r.ot)}</b>` : r.early>0? `<b class="telat">Pulang cepat ${mnt(r.early)}</b>` : `<b class="ok">Sesuai jadwal</b>`;
+  else st = r.late>0? `<b class="telat">Terlambat ${mnt(r.late)}</b>` : `<b class="ok">Tepat waktu</b>`;
+  let emo, a, b, pesan="";
+  if(r.already){ emo="👍"; a=`Aman, ${nama}.`; b="Absen kamu hari ini sudah tercatat."; }
+  else if(isOut){ emo="🥳"; a=`Makasih, ${nama}!`; b="Kerja kerasnya keren."; }
+  else if(r.late>0){ emo="⏰"; a=`Semangat, ${nama}!`; b=`Besok datang lebih pagi, ya.`; pesan="Yang penting sekarang semangat kerja! 💪"; }
+  else {
+    const awal=(toMin(sh.start)!==null&&toMin(r.inStr)!==null)?toMin(sh.start)-toMin(r.inStr):0;
+    emo="🤩"; a=`Mantap, ${nama}!`; b = awal>0&&awal<=180 ? (awal<60?`${awal} menit lebih awal.`:`${mnt(awal)} lebih awal.`) : "Tepat waktu.";
+    pesan="Semangat kerja hari ini ya! 💪";
+  }
+  if(!isOut && !r.already && n>0) pesan += ` Tinggal ${n} hari lagi menuju KNP Mart buka. 🚀`;
+  const isi = isOut
+    ? `<div><span>Masuk</span><b>${esc(jm(r.inStr))}</b></div><div><span>Pulang</span><b>${esc(jm(r.outStr))}</b></div>${r.work?`<div><span>Lama kerja</span><b>${esc(mnt(r.work))}</b></div>`:""}<div><span>Status</span>${st}</div>`
+    : `<div><span>Status</span>${st}</div>`;
+  const tema = isOut ? "t-navy" : "t-jeruk";
+  sheet(`<div class="hasil">
+      <div class="hasil-top">${brandV3()}<span class="tercatat">${CENTANG(isOut?"#1F2A4D":"#fff")}Tercatat</span></div>
+      <div class="hasil-jam"><small>${r.already?"Sudah absen":isOut?"Absen pulang":"Absen masuk"}${r.date?`, ${HARI[dowOf(r.date)]} ${+r.date.slice(8)} ${BULAN[+r.date.slice(5,7)-1].slice(0,3)}`:""}</small><b>${esc(jm(isOut?r.outStr:r.inStr))}</b></div>
+      <div class="hasil-sapa"><i aria-hidden="true">${emo}</i><h2>${a}<span>${b}</span></h2></div>
+      ${pesan?`<p class="hasil-pesan">${pesan}</p>`:""}
+      ${isOut&&!r.already?`<div class="hati"><i aria-hidden="true">🛵</i><div><b>Hati-hati di jalan ya!</b><span>Istirahat yang cukup, sampai ketemu besok. 😊</span></div></div>`:""}
+      <div class="hasil-isi">${isi}${r.geo?`<div><span>Lokasi</span><b>${esc(r.geo)}</b></div>`:""}${r.already?"":`<div><span>Selfie</span><b class="ok">${CENTANG("#2F7D5B")} Tersimpan</b></div>`}<div><span>No.</span><b>${esc(r.no)}</b></div></div>
+    </div>
+    <div class="hasil-bawah"><button class="tombol-navy" data-close>Selesai</button>
+    <div class="catat" id="cd">Kembali otomatis dalam 10 detik.</div></div>`);
+  const sc=$("#scrim"), sht=$("#modal .sheet"); if(sc) sc.classList.add(tema); if(sht) sht.classList.add(tema);
+  let k=10; clearInterval(flow.timer);
+  flow.timer=setInterval(()=>{ k--; const cd=$("#cd"); if(cd) cd.textContent=`Kembali otomatis dalam ${k} detik.`; if(k<=0) closeFlow(); },1000);
 }
-
 /* ---------- admin ---------- */
 let gate="";
 const TABS=()=>[["hari","Hari ini","Hari ini"],["laporan","Laporan mingguan","Mingguan"]].concat(S.adminRole==="rekap"?[["rekap","Rekap & gaji","Rekap"]]:[]).concat(LEMBUR_ON?[["lembur","Lembur","Lembur"]]:[]).concat([["pin","Karyawan & PIN",null]]);
@@ -1064,10 +1247,10 @@ function renderAdmin(){
   const navItems = tabs.filter(x=>x[2]).concat([["lainnya","Lainnya","Lainnya"]]);
   const scrollY=window.scrollY;
   v.innerHTML=`<div class="admin"><div class="strip"></div>
-    <header class="a-top">${logoImg()}<div class="nama-app"><span class="only-wide">Admin absensi</span><span class="only-narrow">${esc(curName)}</span></div>
+    <header class="a-top"><span class="v3-logo">${logoImg()}</span><div class="nama-app"><span class="only-wide">Admin absensi</span><span class="only-narrow">${esc(curName)}</span><small class="a-pt">PT Konstra Niaga Pratama</small></div>
       <nav class="tabs" role="tablist" aria-label="Menu admin">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}${k==="lembur"?jmlLem:""}</button>`).join("")}</nav>
       <div class="a-kanan">${S.sheetUrl?`<a class="btn buka-sheet" href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Buka Google Sheet ↗</a>`:""}<button class="btn" id="lock">Keluar</button></div></header>
-    <div id="tabBody" class="a-body"></div>
+    ${S.tab==="hari"&&bukaHtml("Pastikan semua siap sebelum hari H.")?`<div class="a-buka">${bukaHtml("Pastikan semua siap sebelum hari H.")}</div>`:""}<div id="tabBody" class="a-body"></div>
     <nav class="m-nav" style="grid-template-columns:repeat(${navItems.length},1fr)" aria-label="Menu admin">${navItems.map(([k,,s])=>`<button data-tab="${k}" ${(S.tab===k||(k==="lainnya"&&S.tab==="pin"))?`aria-current="page"`:""}>${s}${k==="lembur"?jmlLem:""}</button>`).join("")}</nav></div>`;
   v.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ const ch=S.tab!==b.dataset.tab; S.tab=b.dataset.tab; renderAdmin(); if(ch) window.scrollTo(0,0); });
   $("#lock").onclick=()=>setMode("kiosk"); // keluar admin = langsung balik ke layar absen (PIN admin ikut dihapus)
@@ -1205,7 +1388,7 @@ function papanHtml(d, isToday, nowMin){
   return `<div class="papan${showNow?" ada-now":""}" style="--now:${nowP}%">
     <div class="baris-t ruler" aria-hidden="true"><span></span><div class="track jam">${ticks.filter(h=>!showNow||Math.abs(P(h)-nowP)>6).map(h=>`<i style="left:${P(h)}%">${pad2(h/60)}</i>`).join("")}${showNow?`<em style="left:var(--now)">${pad2(Math.floor(nowMin/60))}.${pad2(nowMin%60)}</em>`:""}</div><span></span></div>
     ${html}</div>
-    <div class="legend"><span><i style="background:var(--hijau)"></i>Sudah masuk</span><span><i style="background:var(--rak)"></i>Terlambat</span><span><i style="background:var(--abu)"></i>Jam shift</span><span><i style="background:repeating-linear-gradient(45deg,#F3D9C4 0 4px,#FBEDE2 4px 8px)"></i>Lewat jam shift, belum absen pulang</span>${showNow?`<span><i style="background:var(--jeruk);width:3px;border-radius:0"></i>Sekarang</span>`:""}</div>`;
+    <div class="legend"><span><i style="background:var(--hijau)"></i>Sudah masuk</span><span><i style="background:var(--rak)"></i>Terlambat</span><span><i style="background:var(--abu)"></i>Jam kerja</span><span><i style="background:repeating-linear-gradient(45deg,#F3D9C4 0 4px,#FBEDE2 4px 8px)"></i>Lewat jam kerja, belum absen pulang</span>${showNow?`<span><i style="background:var(--jeruk);width:3px;border-radius:0"></i>Sekarang</span>`:""}</div>`;
 }
 function openRow(x){
   const r=x.r, a=x.a;
@@ -1253,7 +1436,7 @@ function tabHari(el){
     if(out) parts.push(`${out} sudah pulang`);
     if(lupa) parts.push(`<b class="merah">${lupa} lupa absen pulang</b>`);
     kal=`<b>${d.rows.length} dari ${d.total}</b> karyawan ${isToday?"sudah masuk":"masuk"}.${parts.length?" "+parts.join(", ").replace(/^./,c=>c.toUpperCase())+".":""}`;
-    noKabar.forEach(a=>slips.push({j:isToday?"Belum absen":"Tidak absen", n:a.name, p:`Shift ${a.shift.replace(/(\d{1,2}):(\d{2})/g,"$1.$2")}, belum ada kabar.`, b:`<button class="btn kecil utama" data-fx="${esc(a.empId)}" data-nm="${esc(a.name)}" data-in="" data-out="">Isi absen</button>`}));
+    noKabar.forEach(a=>slips.push({j:isToday?"Belum absen":"Tidak absen", n:a.name, p:`Jam kerja ${(jamDari(a.shift)[0]?jm(jamDari(a.shift)[0])+"–"+jm(jamDari(a.shift)[1]):"-")}, belum ada kabar.`, b:`<button class="btn kecil utama" data-fx="${esc(a.empId)}" data-nm="${esc(a.name)}" data-in="" data-out="">Isi absen</button>`}));
     d.rows.filter(r=>r.auto).forEach(r=>slips.push({j:"Lupa absen pulang", n:r.name, p:`Masuk ${jm(r.inStr)}. Pulang dicatat otomatis ${jm(r.outStr)} (jam selesai shift).`, b:`<button class="btn kecil utama" data-fx="${esc(r.empId)}" data-nm="${esc(r.name)}" data-in="${esc(r.inStr)}" data-out="">Isi jam</button>`}));
     (d.reports||[]).forEach(x=> x.jenis==="Lupa absen"
       ? slips.push({j:"Laporan lupa absen", n:x.name, p:x.ket, b:`<button class="btn kecil utama" data-fx="${esc(x.empId)}" data-nm="${esc(x.name)}" data-in="${esc((d.rows.find(r=>r.empId===x.empId)||{}).inStr||"")}" data-out="" data-ket="${esc(x.ket)}">Isi jam</button>`})
@@ -1270,7 +1453,7 @@ function tabHari(el){
     ${d&&d.holiday?`<div class="notice-a"><b>Tanggal merah: ${esc(d.holiday)}.</b> Yang masuk hari ini tercatat "Masuk hari libur".</div>`:""}
     ${S.dayData==="loading"?`<div class="blok-a">${memuat()}</div>`:!d?`<div class="blok-a">${gagal("dRetry",S.dayErr)}</div>`:`
     <div class="dua-kolom">
-      <div class="panel"><div class="panel-head"><h3>Papan shift</h3><span class="ket">Ketuk baris untuk lihat selfie dan koreksi jam</span></div>${papanHtml(d,isToday,nowMin)}</div>
+      <div class="panel"><div class="panel-head"><h3>Papan kehadiran</h3><span class="ket">Ketuk baris untuk lihat selfie dan koreksi jam</span></div>${papanHtml(d,isToday,nowMin)}</div>
       <div>
         <div class="slip-judul">Perlu ditindak <span class="${nAct?"":"nol"}">${nAct}</span></div>
         ${slips.length?slips.map(s=>`<div class="slip"><div class="slip-jenis${s.info?" info":""}">${esc(s.j)}</div><b>${esc(s.n)}</b>${s.p?`<p>${esc(s.p)}</p>`:""}${s.b||""}</div>`).join("")
