@@ -645,6 +645,8 @@ button.baris-t:hover{background:#FAFBFC}
 .nama-app{line-height:1.25}
 .a-buka{width:100%;max-width:1240px;margin:0 auto;padding:12px 24px 0}
 @media (max-width:760px){.a-buka{padding:8px 16px 0}}
+/* ===== v44: ketuk 2x cepat (misal pas isi PIN) tidak bikin layar zoom; zoom 2 jari tetap bisa ===== */
+html,body,button,a,input,label,textarea,select,.pad,.orang{touch-action:manipulation}
 /* ===== v42: gerakan geser antar layar + tombol mengecil saat ditekan (tampilan tidak berubah) ===== */
 .scrim{overflow-x:hidden}
 .orang,.tombol-absen,.tombol-navy,.v3-menu button,.v3-pill,.kembali,.keluar,.ghost,.pad button,.menu button,.kamera,.unit{transition:transform .12s ease}
@@ -963,6 +965,7 @@ function renderMe(){
   const overnight = toMin(sh.end)!==null && toMin(sh.start)!==null && toMin(sh.end)<=toMin(sh.start);
   const main = m.action==="in"&&m.leave&&m.leave!=="Cuti" ? `<button class="tombol-mati" disabled>Hari ini kamu ${esc(m.leave.toLowerCase())}</button>`
     : m.action==="in"&&m.closed ? `<button class="tombol-mati" disabled>Absen masuk ditutup jam ${esc(jm(m.closed))}</button>`
+    : m.action==="in"&&m.early ? `<button class="tombol-mati" disabled>Absen masuk dibuka jam ${esc(jm(m.early))}</button><small>Absen masuk paling cepat 2 jam sebelum jam masuk.</small>`
     : m.action==="done" ? (m.outStr ? `<button class="tombol-mati" disabled>Sudah absen pulang hari ini</button>`
       : `<button class="tombol-mati" disabled>Absen hari ini sudah ditutup</button><small>Lupa absen pulang? Lapor lewat menu <b>Izin, sakit, cuti, lupa absen</b>.</small>`)
     : `<button class="tombol-absen" id="goClock">${m.action==="in"?"Absen masuk":"Absen pulang"}${PANAH}</button><small>${m.action==="in"?"Ambil selfie dulu, lokasi dicek otomatis.":overnight?"Ambil selfie dan tulis laporan kerja hari ini.":"Absen pulang bisa sampai jam 00.00."}</small>`;
