@@ -645,6 +645,13 @@ button.baris-t:hover{background:#FAFBFC}
 .nama-app{line-height:1.25}
 .a-buka{width:100%;max-width:1240px;margin:0 auto;padding:12px 24px 0}
 @media (max-width:760px){.a-buka{padding:8px 16px 0}}
+/* ===== v42: gerakan geser antar layar + tombol mengecil saat ditekan (tampilan tidak berubah) ===== */
+.scrim{overflow-x:hidden}
+.orang,.tombol-absen,.tombol-navy,.v3-menu button,.v3-pill,.kembali,.keluar,.ghost,.pad button,.menu button,.kamera,.unit{transition:transform .12s ease}
+.hasil-sapa.sakit{margin:24px 22px 4px}
+.hasil-sapa.sakit i{width:64px;height:64px;font-size:36px;box-shadow:0 10px 24px -16px rgba(21,26,40,.5)}
+.hasil-sapa.sakit h2{font-size:24px}
+.orang:active,.tombol-absen:not(:disabled):active,.tombol-navy:active,.v3-menu button:active,.v3-pill:active,.kembali:active,.keluar:active,.ghost:active,.pad button:active,.menu button:active,.kamera:active,.unit:active{transform:scale(.96)}
 </style>
 </head>
 <body>
@@ -694,7 +701,7 @@ const dur = min => `${Math.floor((min||0)/60)}j ${Math.round((min||0)%60)}m`;
 const mnt = v => { const t=Math.round(Number(v)||0), h=Math.floor(t/60), m=t%60; return h ? h+" jam"+(m?" "+m+" mnt":"") : m+" mnt"; };
 const LOGO = $("#logoSrc").getAttribute("src");
 const logoImg = cls => `<img class="logo-pt${cls?" "+cls:""}" src="${LOGO}" alt="PT Konstra Niaga Pratama">`;
-const MEMUAT = "Mengambil data dari Google Sheet…";
+const MEMUAT = "Loading…";
 const GAGAL = "Gagal terhubung. Periksa internet, lalu ketuk Muat ulang.";
 const kosong = (judul, isi) => `<div class="kosong"><b>${judul}</b>${isi||""}</div>`;
 const memuat = (txt=MEMUAT) => `<div class="kosong memuat" role="status">${esc(txt)}</div>`;
@@ -726,7 +733,7 @@ const shiftOf = id => (S.data?.shifts||[]).find(s=>s.id===id) || (S.data?.shifts
 /* ---------- data ---------- */
 function syncUi(){
   const d=$("#syncdot"), t=$("#synctxt"); if(!d||!t) return;
-  d.className="dot"+(S.sync?" "+S.sync:""); t.textContent=S.sync==="on"?"Tersambung":S.sync==="off"?"Gagal tersambung":"Memuat…";
+  d.className="dot"+(S.sync?" "+S.sync:""); t.textContent=S.sync==="on"?"Tersambung":S.sync==="off"?"Gagal tersambung":"Loading…";
 }
 async function refresh(silent){
   try{
@@ -822,12 +829,55 @@ function chooseStore(){
 }
 
 /* ---------- layar penuh ---------- */
-function closeModal(){ $("#modal").innerHTML=""; }
+// v42: layar baru geser masuk dari kanan (maju) / dari kiri (mundur), isinya masuk satu per satu.
+const GERAK = !!(Element.prototype.animate) && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const SCR_DEPTH={chooseStore:1,renderPin:1,renderMe:2,renderPinChg:3,renderPhoto:3,renderTugas:3,renderLeave:3,renderLembur:3,renderHistory:3,renderReceipt:4};
+let scrNext=null, scrNow=null;
+const G_DUR=420, G_EASE="cubic-bezier(.65,0,.25,1)";
+const lebarLayar=()=>!!(window.matchMedia && matchMedia("(min-width:600px)").matches);
+function geserMasuk(sc, arah){
+  const desk=lebarLayar(), t=desk? sc.querySelector(".sheet") : sc; if(!t) return;
+  // di HP layar tidak dibuat transparan, supaya layar depan di belakangnya tidak ikut kelihatan
+  t.animate(arah>0?[{transform:"translateX(100%)"},{transform:"none"}]:[{transform:"translateX(-30%)",opacity:desk?.6:1},{transform:"none",opacity:1}],{duration:G_DUR,easing:G_EASE});
+  const inn=sc.querySelector(".sheet-in"); if(!inn) return;
+  let items=[...inn.children]; const h=inn.querySelector(":scope > .hasil");
+  if(h) items=[...h.children, ...items.filter(x=>x!==h)];
+  while(items.length===1 && items[0].children.length>1) items=[...items[0].children];
+  items.slice(0,9).forEach((el,i)=>el.animate([{opacity:0,transform:`translateX(${arah>0?28:-28}px)`},{opacity:1,transform:"none"}],{duration:380,delay:120+i*55,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
+}
+// Layar lama dipindah ke luar #modal (langsung di body), tanpa id, tidak bisa diketuk, lalu dihapus setelah geser.
+function geserKeluar(sc, ke, atas){
+  sc.removeAttribute("id"); sc.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+  sc.style.pointerEvents="none"; sc.setAttribute("aria-hidden","true"); sc.inert=true;
+  sc.style.zIndex = atas ? "21" : "19"; document.body.appendChild(sc);
+  const desk=lebarLayar(); if(desk) sc.style.background="transparent";
+  const t=desk? sc.querySelector(".sheet") : sc;
+  if(!t){ sc.remove(); return; }
+  const a=t.animate(ke>0?[{transform:"none"},{transform:"translateX(100%)"}]:[{transform:"none",opacity:1},{transform:"translateX(-30%)",opacity:desk?.5:1}],{duration:G_DUR,easing:G_EASE,fill:"forwards"});
+  a.onfinish=()=>sc.remove();
+}
+function closeModal(){
+  const m=$("#modal"), old=$("#scrim"), anim=GERAK && old && scrNow;
+  scrNow=null; scrNext=null;
+  if(!anim){ m.innerHTML=""; return; }
+  const st=old.scrollTop; m.innerHTML=""; geserKeluar(old,1,true); old.scrollTop=st;
+}
 // Satu layar penuh (di HP) / kartu di tengah (laptop). onBack dipanggil kalau latar diketuk.
 function sheetRaw(html, onBack, wide){
-  $("#modal").innerHTML=`<div class="scrim" id="scrim"><div class="sheet${wide?" lebar":""}" role="dialog" aria-modal="true"><div class="strip"></div><div class="sheet-in">${html}</div></div></div>`;
+  const m=$("#modal"), old=$("#scrim"), nx=scrNext; scrNext=null;
+  let arah=0;
+  if(GERAK && nx && nx!==scrNow) arah = old ? ((SCR_DEPTH[nx]||0)>=(SCR_DEPTH[scrNow]||0) ? 1 : -1) : 1;
+  if(nx) scrNow=nx;
+  let st=0; if(arah && old){ st=old.scrollTop; old.remove(); }
+  m.innerHTML=`<div class="scrim" id="scrim"><div class="sheet${wide?" lebar":""}" role="dialog" aria-modal="true"><div class="strip"></div><div class="sheet-in">${html}</div></div></div>`;
   const sc=$("#scrim"); sc.scrollTop=0;
   sc.onclick=e=>{ if(e.target.id==="scrim" && onBack) onBack(); };
+  if(arah){
+    if(old){ geserKeluar(old,-arah,arah<0); old.scrollTop=st; }
+    else if(lebarLayar()) sc.animate([{opacity:0},{opacity:1}],{duration:250});
+    else { const kv=$("#kioskView"); if(kv && !kv.hidden) kv.animate([{transform:"none",opacity:1},{transform:"translateX(-30%)",opacity:.5}],{duration:G_DUR,easing:G_EASE}); }
+    geserMasuk(sc,arah);
+  }
 }
 
 const flow={emp:null,pin:"",action:null,photo:null,timer:null,mode:"enter",newPin:"",me:null,hist:null,report:"",leaveType:"Izin",leaveKet:""};
@@ -836,7 +886,12 @@ function openFlow(id){
   Object.assign(flow,{emp,pin:"",photo:null,report:"",newPin:"",me:null,hist:null,leaveType:"Izin",leaveKet:"",action:((S.data.status[id]||{}).action)||"in",mode:emp.hasPin?"enter":"new1"});
   pinBuf=""; renderPin();
 }
-function closeFlow(){ clearInterval(flow.timer); closeModal(); renderKiosk(); }
+function closeFlow(){
+  clearInterval(flow.timer);
+  const anim=GERAK && !!$("#scrim") && !!scrNow && !lebarLayar();
+  closeModal(); renderKiosk();
+  const kv=$("#kioskView"); if(anim && kv && !kv.hidden) kv.animate([{transform:"translateX(-30%)",opacity:.6},{transform:"none",opacity:1}],{duration:G_DUR,easing:G_EASE});
+}
 function sheet(html){
   sheetRaw(html, closeFlow);
   $("#modal").querySelectorAll("[data-close]").forEach(b=>b.onclick=closeFlow);
@@ -922,7 +977,7 @@ function renderMe(){
     <div class="v3-sapa">${av(e.name)}<h2><span>Selamat ${sapaan(t.h)},</span>${esc(firstName(e.name))}! 👋</h2></div>
     ${info?`<p class="v3-info">${info}</p>`:""}
     ${buka?`<div class="me-buka">${buka}</div>`:""}
-    <div class="kartu-navy muat" id="ringkas" role="status">${flow.hist?ringkasHtml(flow.hist):"Mengambil kehadiran kamu dari Google Sheet…"}</div>
+    <div class="kartu-navy muat" id="ringkas" role="status">${flow.hist?ringkasHtml(flow.hist):"Loading…"}</div>
     <div class="aksi">${main}</div>
     ${alBox}
     <div class="minggu" id="minggu" role="group" aria-label="Absen kamu minggu ini">${mingguHtml(flow.hist, m)}</div>
@@ -966,7 +1021,7 @@ function mingguHtml(h, m){
   const sun=addDays(mon,6), [,m1,d1]=mon.split("-").map(Number), [,m2,d2]=sun.split("-").map(Number);
   const rentang = m1===m2 ? `${d1}–${d2} ${BULAN[m1-1].slice(0,3)}` : `${d1} ${BULAN[m1-1].slice(0,3)} – ${d2} ${BULAN[m2-1].slice(0,3)}`;
   return `<div class="minggu-judul">Minggu ini<span>${rentang}</span></div><div class="minggu-hari">${hari}</div>
-    <div class="minggu-ket">${h?"Angka = jam masuk. Hijau tepat waktu, merah terlambat, – tidak absen.":"Mengambil absen minggu ini…"}</div>`;
+    <div class="minggu-ket">${h?"Angka = jam masuk. Hijau tepat waktu, merah terlambat, – tidak absen.":"Loading…"}</div>`;
 }
 function ringkasHtml(h){
   // jatah izin sengaja tidak ditampilkan ke karyawan
@@ -1064,7 +1119,8 @@ function renderLeave(){
       if(lf&&flow.me&&flow.me.alerts) flow.me.alerts.forEach(a=>{ if(a.date===lf.date) a.reported=true; });
       flow.leaveFor=null; flow.cuti=null;
       const qLine=""; // jatah izin tidak ditampilkan ke karyawan
-      sheet(`<div class="printer"></div><div class="kertas-wrap"><div class="struk cetak" role="status">${strukHead(storeName(flow.emp.store))}<hr>
+      const sakit=/^Sakit/.test(r.jenis); // v42: ucapan untuk yang lapor sakit
+      sheet(`${sakit?`<div class="hasil-sapa sakit"><i aria-hidden="true">😊</i><h2>Semoga cepat sembuh, ${esc(firstName(flow.emp.name))}!<span>Istirahat yang cukup, ya.</span></h2></div>`:""}<div class="printer"></div><div class="kertas-wrap"><div class="struk cetak" role="status">${strukHead(storeName(flow.emp.store))}<hr>
         <div class="c judul">${r.jenis==="Cuti"?"CUTI TERCATAT":"LAPORAN TERKIRIM"}</div><hr>
         <div class="bar"><span>Nama</span><span>${esc(flow.emp.name)}</span></div>
         <div class="bar"><span>Jenis</span><span>${esc(r.jenis.replace(" (lapor)",""))}</span></div>
@@ -1122,7 +1178,7 @@ async function renderLembur(){
 /* ---------- riwayat ---------- */
 async function renderHistory(){
   const e=flow.emp, top=subTop("Riwayat saya", esc(`${e.name}, ${storeName(e.store)}`));
-  sheet(`${top}<div class="pad16" style="margin-top:16px">${memuat("Mengambil riwayat dari Google Sheet…")}</div>`);
+  sheet(`${top}<div class="pad16" style="margin-top:16px">${memuat()}</div>`);
   $("#backMe").onclick=renderMe;
   try{
     const h=await call("myHistory",e.id,flow.pin); flow.hist=h;
@@ -1212,6 +1268,18 @@ function renderReceipt(r){
   let k=10; clearInterval(flow.timer);
   flow.timer=setInterval(()=>{ k--; const cd=$("#cd"); if(cd) cd.textContent=`Kembali otomatis dalam ${k} detik.`; if(k<=0) closeFlow(); },1000);
 }
+// v42: tandai layar mana yang sedang dibuka, supaya geser hanya saat pindah layar (bukan saat isi layar diperbarui).
+const tandaiLayar=(n,f)=>function(...a){ scrNext=(n==="renderPin" && String(flow.mode).indexOf("chg")===0) ? "renderPinChg" : n; return f.apply(this,a); };
+chooseStore=tandaiLayar("chooseStore",chooseStore);
+renderPin=tandaiLayar("renderPin",renderPin);
+renderMe=tandaiLayar("renderMe",renderMe);
+renderPhoto=tandaiLayar("renderPhoto",renderPhoto);
+renderTugas=tandaiLayar("renderTugas",renderTugas);
+renderLeave=tandaiLayar("renderLeave",renderLeave);
+renderLembur=tandaiLayar("renderLembur",renderLembur);
+renderHistory=tandaiLayar("renderHistory",renderHistory);
+renderReceipt=tandaiLayar("renderReceipt",renderReceipt);
+
 /* ---------- admin ---------- */
 let gate="";
 const TABS=()=>[["hari","Hari ini","Hari ini"],["laporan","Laporan mingguan","Mingguan"]].concat(S.adminRole==="rekap"?[["rekap","Rekap & gaji","Rekap"]]:[]).concat(LEMBUR_ON?[["lembur","Lembur","Lembur"]]:[]).concat([["pin","Karyawan & PIN",null]]);
@@ -1306,7 +1374,7 @@ function tabPin(el){
   const belum=d?d.filter(e=>!e.hasPin).length:0;
   el.innerHTML=`<div class="hari-head"><div><p class="kalimat" style="margin:0">${d?`<b>${d.length} karyawan aktif</b>${belum?`, ${belum} belum membuat PIN`:", semua sudah membuat PIN"}. `:""}Karyawan lupa PIN? Tekan <b>Reset PIN</b>. Saat absen berikutnya, dia langsung diminta membuat PIN baru.</p></div>
       <div class="dorong"><button class="btn" id="eRef">Muat ulang</button></div></div>
-    <div class="blok-a">${S.empData==="loading"?memuat("Mengambil daftar karyawan dari Google Sheet…"):!d?gagal("eRetry",S.empErr):`
+    <div class="blok-a">${S.empData==="loading"?memuat():!d?gagal("eRetry",S.empErr):`
     <div class="panel"><div class="panel-head"><h3>Karyawan aktif</h3><span class="ket">${d.length} orang</span></div>
       ${d.length?d.map(e=>`<div class="a-row"><div class="org">${av(e.name)}<div><b>${esc(e.name)}</b><small>${esc(e.role)}, ${esc(e.unit)}</small></div></div>
         <div class="a-aksi"><span class="pill ${e.hasPin?"ok":""}">${e.hasPin?"PIN sudah dibuat":"PIN belum dibuat"}</span>
@@ -1538,7 +1606,7 @@ function tabRekap(el){
         <div class="field"><label for="rTo">Sampai</label><input type="date" id="rTo" value="${S.recTo}"></div>
         <div class="field"><label for="rStore">Unit</label>${storeSel("rStore",S.recStore).replace(/<label[^>]*>[^<]*<\/label>/,"").replace('class="pilih"','')}</div>
         <button class="btn utama" id="rGo">Tampilkan rekap</button></div></div>
-    ${S.recData==="loading"?`<div class="blok-a">${memuat("Menghitung rekap dari Google Sheet…")}</div>`:!d?(S.recErr?`<div class="blok-a">${gagal("rRetry",S.recErr)}</div>`:`<div class="blok-a">${kosong('Pilih periode lalu ketuk "Tampilkan rekap"',"Biasanya per periode gaji, tanggal 28 sampai 27.")}</div>`):`
+    ${S.recData==="loading"?`<div class="blok-a">${memuat()}</div>`:!d?(S.recErr?`<div class="blok-a">${gagal("rRetry",S.recErr)}</div>`:`<div class="blok-a">${kosong('Pilih periode lalu ketuk "Tampilkan rekap"',"Biasanya per periode gaji, tanggal 28 sampai 27.")}</div>`):`
     <div class="hari-head"><div><p class="kalimat" style="margin-top:0">${kal}</p></div></div>
     <div class="blok-a">
       <div class="panel only-wide"><div class="panel-head"><h3>Rekap per karyawan</h3><button class="btn kecil" id="cp">Salin ke clipboard</button></div>
