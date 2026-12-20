@@ -1056,6 +1056,8 @@ function openFlow(id){
   const emp=S.data.employees.find(e=>e.id===id); if(!emp) return;
   Object.assign(flow,{emp,pin:"",photo:null,report:"",newPin:"",me:null,hist:null,leaveType:"Izin",leaveKet:"",action:((S.data.status[id]||{}).action)||"in",mode:emp.hasPin?"enter":"new1"});
   pinBuf=""; renderPin();
+  // v51: selagi PIN diketik, server sudah menyiapkan data "Absen saya" (tidak ada data yang dikirim ke HP di langkah ini)
+  if(emp.hasPin) call("siapkan",id).catch(()=>{});
 }
 function closeFlow(){
   clearInterval(flow.timer);
