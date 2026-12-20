@@ -840,12 +840,16 @@ const shiftOf = id => (S.data?.shifts||[]).find(s=>s.id===id) || (S.data?.shifts
 /* ---------- data ---------- */
 function syncUi(){
   const d=$("#syncdot"), t=$("#synctxt"); if(!d||!t) return;
-  d.className="dot"+(S.sync?" "+S.sync:""); t.textContent=S.sync==="on"?"Tersambung":S.sync==="off"?"Gagal tersambung":"Loading…";
+  d.className="dot"+(S.sync?" "+S.sync:""); t.textContent=S.sync==="on"?"Tersambung":S.sync==="off"?"Gagal tersambung":S.data?"Memperbarui…":"Loading…";
 }
+// v50: daftar nama terakhir disimpan di HP, jadi waktu aplikasi dibuka daftar langsung tampil (lalu diperbarui diam-diam)
+const DATA_KEY="konstra_data_v1";
+function dataSimpanan(){ try{ const x=JSON.parse(ls.get(DATA_KEY)||"null"); return x && x.d && x.d.employees && Date.now()-x.t < 36*3600e3 ? x : null; }catch(e){ return null; } }
 async function refresh(silent){
   try{
     const d = await call("getKioskData");
     S.data=d; S.offset=d.now-Date.now(); S.sync="on"; S.loadErr="";
+    ls.set(DATA_KEY, JSON.stringify({t:Date.now(), o:S.offset, d}));
     const b=$("#banner"); b.hidden=true; b.innerHTML="";
     syncUi();
     if(!$("#modal").innerHTML) renderKiosk();
@@ -1119,10 +1123,10 @@ async function pinKey(k){
   }
   busy(true,"Cek PIN…");
   try{
-    const r=await call("checkPin",flow.emp.id,p); busy(false);
+    const r=await call("checkPin",flow.emp.id,p,true); busy(false);
     if(r.needSetup){ flow.mode="new1"; return renderPin(); }
     if(!r.ok) return fail(r.msg);
-    flow.pin=p; flow.me=r; flow.action=r.action; renderMe();
+    flow.pin=p; flow.me=r; flow.action=r.action; if(r.hist){ flow.hist=r.hist; delete r.hist; } renderMe();
   }catch(e){ busy(false); fail(errMsg(e)); }
 }
 
@@ -1985,7 +1989,7 @@ function setModeRaw(m){
   closeModal(); renderKiosk(); renderAdmin(); window.scrollTo(0,0);
 }
 // v48: tampilan awal (logo muncul, garis brand tergambar, lalu layar absen terbuka dari lingkaran di logo)
-const SPLASH_T0=Date.now(); let splashTutup=false;
+const SPLASH_T0=Date.now(); let splashTutup=false, SPLASH_MIN=950;
 document.addEventListener("touchstart",()=>{},{passive:true}); // supaya efek tekan (:active) jalan di iPhone
 function splashMulai(){
   const sp=$("#splash"); if(!sp) return; $("#spLogo").src=LOGO;
@@ -1997,7 +2001,7 @@ function splashMulai(){
 }
 function tutupSplash(){
   if(splashTutup) return; const sp=$("#splash"); if(!sp) return;
-  const sisa=950-(Date.now()-SPLASH_T0); if(sisa>0){ setTimeout(tutupSplash,sisa); return; }
+  const sisa=SPLASH_MIN-(Date.now()-SPLASH_T0); if(sisa>0){ setTimeout(tutupSplash,sisa); return; }
   splashTutup=true;
   const kv=$("#kioskView");
   if(!GERAK || !kv || kv.hidden){ sp.remove(); return; }
@@ -2012,8 +2016,11 @@ function tutupSplash(){
 }
 if(URL_TOKO) ls.set("konstra_unit",URL_TOKO);
 splashMulai();
+const simpanan=dataSimpanan();
+if(simpanan){ S.data=simpanan.d; S.offset=simpanan.o||0; S.sync=""; }
 setMode("kiosk");
-refresh().finally(tutupSplash);
+if(simpanan){ SPLASH_MIN=700; syncUi(); tutupSplash(); refresh(); }
+else refresh().finally(tutupSplash);
 setTimeout(tutupSplash,5000);
 })();
 </script>
