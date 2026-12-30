@@ -1233,7 +1233,7 @@ function sheetRaw(html, onBack, wide){
 const flow={emp:null,pin:"",action:null,photo:null,timer:null,mode:"enter",newPin:"",me:null,hist:null,report:"",leaveType:"Izin",leaveKet:""};
 function openFlow(id){
   const emp=S.data.employees.find(e=>e.id===id); if(!emp) return;
-  Object.assign(flow,{emp,pin:"",photo:null,report:"",newPin:"",me:null,hist:null,leaveType:"Izin",leaveKet:"",action:((S.data.status[id]||{}).action)||"in",mode:emp.hasPin?"enter":"new1"});
+  Object.assign(flow,{emp,pin:"",photo:null,report:"",alasan:"",newPin:"",me:null,hist:null,leaveType:"Izin",leaveKet:"",action:((S.data.status[id]||{}).action)||"in",mode:emp.hasPin?"enter":"new1"});
   pinBuf=""; renderPin();
   // v51: selagi PIN diketik, server sudah menyiapkan data "Absen saya" (tidak ada data yang dikirim ke HP di langkah ini)
   if(emp.hasPin) call("siapkan",id).catch(()=>{});
@@ -1357,8 +1357,8 @@ function renderMe(){
       <button id="goPin">Ganti PIN</button>
     </div>`);
   if(flow.hist){ $("#ringkas").classList.remove("muat"); cekKonfeti(); } else loadRingkas();
-  const gc=$("#goClock"); if(gc) gc.onclick=()=>{ flow.photo=null; flow.report=""; flow.tugas=""; renderPhoto(); };
-  const gt=$("#goTugas"); if(gt) gt.onclick=()=>{ flow.photo=null; flow.report=""; flow.tugas=""; renderTugas("",true); };
+  const gc=$("#goClock"); if(gc) gc.onclick=()=>{ flow.photo=null; flow.report=""; flow.alasan=""; flow.tugas=""; renderPhoto(); };
+  const gt=$("#goTugas"); if(gt) gt.onclick=()=>{ flow.photo=null; flow.report=""; flow.alasan=""; flow.tugas=""; renderTugas("",true); };
   $("#modal").querySelectorAll("[data-tile]").forEach(b=>b.onclick=()=>{ flow.leaveFor=null; flow.cuti=null; if(flow.leaveType!==b.dataset.tile && !(b.dataset.tile==="Izin"&&flow.leaveType==="Izin khusus")) flow.leaveKet=""; flow.leaveType=b.dataset.tile; renderLeave(); });
   if(GERAK) $("#modal").querySelectorAll(".v3-tile").forEach((el,i)=>el.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"none"}],{duration:300,delay:150+i*40,easing:G_PEGAS,fill:"backwards"}));
   $("#modal").querySelectorAll("[data-al]").forEach(b=>b.onclick=()=>{ flow.leaveFor=al[+b.dataset.al]; flow.leaveType="Lupa absen (lapor)"; flow.leaveKet=""; renderLeave(); });
@@ -1431,11 +1431,15 @@ async function loadRingkas(){
 }
 
 /* ---------- selfie ---------- */
+// v54: menit telat kalau absen masuk sekarang (hitungannya sama dengan server); 0 = tidak telat
+function telatKini(){ const a=toMin(shiftOf(flow.emp&&flow.emp.shift).start); if(a===null) return 0;
+  const t=jk(nowMs()), n=Math.round(t.h*60+t.mi+t.s/60-a); return n>(+S.data.tol||0) ? n : 0; }
 function renderPhoto(){
-  const e=flow.emp, isIn=flow.action==="in", sh=shiftOf(e.shift);
+  const e=flow.emp, isIn=flow.action==="in", sh=shiftOf(e.shift), tl=isIn?telatKini():0;
   sheet(`${subTop("Ambil foto absen", `${isIn?"Absen masuk":"Absen pulang"}${flow.tugas?", tugas luar":""}`)}
     <button class="kamera" id="camBox" aria-label="${flow.photo?"Foto ulang":"Ambil foto"}">${flow.photo?`<img src="${flow.photo}" alt="Foto absen">`:`<span class="oval"></span><p>Ketuk untuk ambil selfie. Wajah harus jelas di dalam garis.</p>`}</button>
     <div class="lokasi"><span>Aplikasi akan cek lokasi kamu. Kalau HP minta izin lokasi, tekan <b>Izinkan</b>.</span></div>
+    ${tl?`<div class="isian"><div class="field"><label for="tlt">Alasan telat (boleh kosong)</label><textarea id="tlt" rows="2" maxlength="200" placeholder="Contoh: ban bocor di jalan">${esc(flow.alasan||"")}</textarea><span class="ket">Kamu terlambat ${esc(mnt(tl))}.</span></div></div>`:""}
     ${isIn?"":`<div class="isian"><div class="field"><label for="rep">Laporan kerja hari ini</label><textarea id="rep" rows="4" placeholder="Contoh: input data penjualan, cek stok gudang, rapat dengan supplier">${esc(flow.report)}</textarea><span class="ket">Tulis singkat apa saja yang dikerjakan hari ini.</span></div></div>`}
     <div class="foto-aksi">
       <button class="ghost" id="takePhoto">${flow.photo?"Foto ulang":"Ambil foto"}</button>
@@ -1443,6 +1447,7 @@ function renderPhoto(){
     </div>
     <div class="err pad16" id="clkerr" role="alert"></div>`);
   const rp=$("#rep"); if(rp) rp.oninput=()=>{ flow.report=rp.value; };
+  const ta=$("#tlt"); if(ta) ta.oninput=()=>{ flow.alasan=ta.value; };
   const take=()=>{ const i=$("#camInput"); i.value=""; i.click(); };
   $("#takePhoto").onclick=take; $("#camBox").onclick=take;
   $("#doClock").onclick=submit;
@@ -1621,7 +1626,7 @@ async function submit(){
   busy(true,"Menyimpan absen…");
   try{
     flow.loc=loc;
-    const r=await call("clock",flow.emp.id,flow.pin,S.store,flow.photo,flow.report||"",loc,flow.tugas||"");
+    const r=await call("clock",flow.emp.id,flow.pin,S.store,flow.photo,(flow.action==="in"?flow.alasan:flow.report)||"",loc,flow.tugas||"");
     busy(false); flow.hist=null; renderReceipt(r); refresh(true);
   }catch(e){
     busy(false);
@@ -1876,12 +1881,13 @@ function papanHtml(d, isToday, nowMin){
     ${html}</div>
     <div class="legend"><span><i style="background:var(--hijau)"></i>Sudah masuk</span><span><i style="background:var(--rak)"></i>Terlambat</span><span><i style="background:var(--abu)"></i>Jam kerja</span><span><i style="background:repeating-linear-gradient(45deg,#F3D9C4 0 4px,#FBEDE2 4px 8px)"></i>Lewat jam kerja, belum absen pulang</span>${showNow?`<span><i style="background:var(--jeruk);width:3px;border-radius:0"></i>Sekarang</span>`:""}</div>`;
 }
+const alasanDi = st => (/ · Alasan telat: (.*?)(?= · |$)/.exec(String(st||""))||[])[1]||""; // v54
 function openRow(x){
-  const r=x.r, a=x.a;
+  const r=x.r, a=x.a, al=r?alasanDi(r.status):"";
   const bisaFx = !(a&&a.leave);
   const rinci = r ? `<div class="l-row"><span>Jam masuk</span><b>${esc(jm(r.inStr))}</b></div>
       <div class="l-row"><span>Jam pulang</span><b>${r.auto?`<span class="merah">Lupa absen (otomatis ${esc(jm(r.outStr))})</span>`:esc(jm(r.outStr||"–"))}</b></div>
-      <div class="l-row"><span>Status</span><span class="pill ${r.auto?"bad":r.late>0?"late":"ok"}">${esc(baku(r.status||"Tepat waktu"))}</span></div>`
+      <div class="l-row"><span>Status</span><span class="pill ${r.auto?"bad":r.late>0?"late":"ok"}">${esc(baku(al?r.status.replace(" · Alasan telat: "+al,""):r.status||"Tepat waktu"))}</span></div>${al?`<div class="l-row"><span>Alasan telat</span><b style="text-align:right;min-width:0;overflow-wrap:anywhere">${esc(al)}</b></div>`:""}`
     : `<div class="l-row"><span>Status</span><b>${a.leave?esc(a.leave):"Belum ada absen"}</b></div>`;
   scrNext="admRow";
   sheetRaw(`<div class="foto-top"><div class="org" style="flex:1">${av(x.name)}<div><b>${esc(x.name)}</b><small>${esc(x.store)}, ${esc(x.shiftName)} ${esc(jm(x.start))}–${esc(jm(x.end))}</small></div></div><button class="kembali" id="rwX">Tutup</button></div>
@@ -1928,6 +1934,7 @@ function tabHari(el){
     (d.reports||[]).forEach(x=> x.jenis==="Lupa absen"
       ? slips.push({j:"Laporan lupa absen", n:x.name, p:x.ket, b:`<button class="btn kecil utama" data-fx="${esc(x.empId)}" data-nm="${esc(x.name)}" data-in="${esc((d.rows.find(r=>r.empId===x.empId)||{}).inStr||"")}" data-out="" data-ket="${esc(x.ket)}">Isi jam</button>`})
       : slips.push({j:x.label||x.jenis, info:true, n:x.name, p:x.ket}));
+    d.rows.filter(r=>r.late>0&&alasanDi(r.status)).forEach(r=>slips.push({j:"Alasan telat", info:true, n:r.name, p:`Masuk ${jm(r.inStr)}. ${alasanDi(r.status)}`}));
     (d.pending||[]).forEach(x=>slips.push({j:"Lupa absen tanggal lain, belum diisi", n:`${x.name}, ${x.dateLong}`, p:x.ket, b:`<button class="btn kecil utama" data-goday="${esc(x.date)}">Buka tanggal ini</button>`}));
     if(d.lupa&&d.lupa.rows.length) lupaBlok=`<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>Lupa absen bulan ${esc(bulanNama(d.lupa.month))}</h3></div><p class="ket" style="margin:0 0 4px">Lebih dari ${d.lupa.tegurKe-1} kali sebulan = ditegur atasan.</p>
       ${d.lupa.rows.map(x=>`<div class="a-row"><div class="org">${av(x.name)}<div><b>${esc(x.name)}</b><small>Tanggal ${esc(x.dates.join(", "))}</small></div></div><div class="a-aksi"><span class="pill ${x.n>=d.lupa.tegurKe-1?"bad":""}">${x.n} kali</span>${x.n>=d.lupa.tegurKe?`<span class="pill bad">Tegur</span>`:x.n===d.lupa.tegurKe-1?`<span class="pill warn">Sekali lagi ditegur</span>`:""}</div></div>`).join("")}</div>`;
